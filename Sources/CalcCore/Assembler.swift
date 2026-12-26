@@ -9,6 +9,8 @@
 func assemble(_ source: String) -> [UInt8] {
     let tokens = source.split(whereSeparator: \.isWhitespace).map(String.init)
     assert(missingLabels(tokens).isEmpty, "飛び先のないラベル: \(missingLabels(tokens))")
+    let labels = tokens.filter { $0.hasPrefix("l:") }
+    assert(Set(labels).count == labels.count, "同じラベルが2つある: \(labels.sorted())")
     return tokens.flatMap(token)
 }
 

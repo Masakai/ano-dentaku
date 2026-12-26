@@ -123,6 +123,38 @@ struct ExtraModulesTests {
         check(.rpn, [("Pgm 01 D' 2 A 10 C'", "1024."), ("4 E", "256."), ("56 C", "200.")])
     }
 
+    // MARK: 例にない入力で見つかった誤り（1.1.2 で修正）
+
+    @Test func statisticsWideRange() {
+        // 大きな χ²、大きな自由度、範囲外
+        check(.statistics, [("Pgm 04 1 A 70 B", "5.9304459-17"), ("10 A 100 B", "5.449702-17"), ("120 A 146.57 B", ".0499845964"),
+                            ("0 A", "9.9999999 99!")])
+        check(.statistics, [("Pgm 05 100 A .9 B 95 C", ".0338658038"), ("100 A .95 B 95 C", ".1800178273"),
+                            ("7 A 1 B 7 C", "1."), ("6 D", "0."), ("0 B 0 C", "1."), ("8 D", "1."), ("8 C", "0."),
+                            ("10 A .3 B 2.5 D", "0.!"), ("CE 1 neg D", "0.!")])
+    }
+
+    @Test func surveyingKeepsMinutesUnderFix() {
+        check(.surveying, [("Pgm 01 E' Fx 2 0 A 0 A' 45.3045 B 1000 C", "700.75")])
+        check(.surveying, [("Pgm 02 Fx 2 1000 A 12.3045 B C", "976.25")])
+        check(.surveying, [("Pgm 04 Fx 2 300 A 40.3045 B D", "212.12")])
+    }
+
+    @Test func navigationAcrossDateLine() {
+        check(.navigation, [("Pgm 01 10 A 179.3 B 90 C 100 D E", "-178.4827")])
+        check(.navigation, [("Pgm 01 10 neg A 179.3 neg B 270 C 100 D E", "178.4827")])
+        check(.navigation, [("Pgm 01 89.3 A 0 B 45 C 60 D", "9.9999999 99!")])
+    }
+
+    @Test func unsolvableWind() {
+        check(.aviation, [("Pgm 01 50 A 0 B 90 C 60 D E", "1.2!")])
+        check(.aviation, [("Pgm 01 0 A 30 B 90 C 60 D E", "0.!")])
+    }
+
+    @Test func inverseSinhOfNegative() {
+        check(.mathematics, [("Pgm 02 1000000 neg A'", "-14.50865774"), ("1000000 A'", "14.50865774"), ("0 A'", "0.")])
+    }
+
     /// 全モジュールの全キーが、適当な入力でも止まることを確かめる。
     @Test func everyKeyStops() {
         for module in LibraryModule.all {

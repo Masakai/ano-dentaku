@@ -50,19 +50,35 @@ extension LibraryModule {
             l:Prd ( 1 - r03 sin * r06 ) rtn
             """),
         LibraryProgram("カイ二乗分布", ["自由度", "χ²→P"], usage: "自由度 A、χ² B で上側確率。", """
-            l:A s01 rtn
-            l:B s02 ( ce / 2 ) s04 ( r01 / 2 ) s03 s06 s09 1 s05
-            l:RCL 1 xt r06 lt:SUM p05 1 m06 g:RCL
-            l:SUM cp r06 eq:Exc ( pi sqrt / 2 ) p05
-            l:Exc ( r04 ^ r03 * r04 neg exp / r05 ) s07 s08
-            l:Prd op:29 ( r07 * r04 / r09 ) s07 a08 11 neg p10 xt r07 ge:Prd ( 1 - r08 ) rtn
+            l:A s01 cp eq:CE lt:CE rtn
+            l:B s02 cp eq:pi lt:CE ( ce / 2 ) s04 ( r01 / 2 ) s03 s06 0 s05
+            l:RCL 1 xt r06 lt:SUM ln a05 1 m06 g:RCL
+            l:SUM cp r06 eq:Exc ( pi sqrt / 2 ) ln a05
+            l:Exc 227 neg xt ( r03 * r04 ln - r04 - r05 ) lt:sq exp g:sqrt l:sq 0 l:sqrt s07
+            ( r03 + 1 ) xt r04 ge:STO 1 s06 s08 r03 s09
+            l:Prd op:29 ( r06 * r04 / r09 ) s06 a08 13 neg p10 xt r06 ge:Prd ( 1 - r07 * r08 ) rtn
+            l:STO 99 s08 0 s06
+            l:Dsz ( r08 * ( r08 - r03 ) / ( r04 + 2 * r08 + 1 - r03 - r06 ) ) s06 dsz:8:Dsz
+            ( r07 * r03 / ( r04 + 1 - r03 - r06 ) ) rtn
+            l:pi 1 rtn
+            l:CE 0 1/x rtn
             """),
-        LibraryProgram("二項分布", ["回数 n", "確率 p", "k→P(=k)", "k→P(≤k)"], usage: "n A、p B。k C でちょうど k 回、k D で k 回以下の確率。", """
+        LibraryProgram("二項分布", ["回数 n", "確率 p", "k→P(=k)", "k→P(≤k)"], usage: "n A、p B。k C でちょうど k 回、k D で k 回以下の確率。k が負か整数でないときは点滅。", """
             l:A s01 rtn l:B s02 rtn
-            l:SUM s03 0 s07 ( ( 1 - r02 ) ^ r01 ) s05 s06
-            l:RCL r07 xt r03 eq:Exc op:27 ( r05 * ( r01 - r07 + 1 ) / r07 * r02 / ( 1 - r02 ) ) s05 a06 g:RCL
-            l:Exc rtn
-            l:C c:SUM r05 rtn l:D c:SUM r06 rtn
+            l:CE 0 1/x rtn
+            l:SUM s03 cp lt:CE frac ne:CE r03 xt r01 lt:nop
+            cp r02 eq:pi ( 1 - r02 ) eq:= r03 s07 ( ( r01 - r03 ) * ( 1 - r02 ) ln ) s05 r03 eq:Exc
+            l:RCL ( ( r01 - r07 + 1 ) / r07 * r02 ) ln a05 dsz:7:RCL
+            l:Exc 184 neg xt r05 lt:nop exp s05 rtn
+            l:pi r03 eq:1/x l:nop 0 s05 rtn
+            l:= r01 xt r03 ne:nop l:1/x 1 s05 rtn
+            l:C c:SUM r05 rtn
+            l:D c:SUM r05 s08 0 s06 r03 xt ( ( r01 + 1 ) * r02 ) xt lt:Prd
+            ( r01 - r03 ) s07 ( r02 / ( 1 - r02 ) ) c:STO ( 1 - r06 ) rtn
+            l:Prd r05 s06 r03 s07 ( ( 1 - r02 ) / r02 ) c:STO r06 rtn
+            l:STO s09
+            l:- cp r07 eq:+ ( r08 * 14 p10 ) xt r06 ge:+ ( r08 * r07 / ( r01 - r07 + 1 ) * r09 ) s08 a06 op:37 g:-
+            l:+ rtn
             """),
     ])
 
@@ -97,20 +113,24 @@ extension LibraryModule {
             """),
     ])
 
+    /// SBR 2nd D.MS で呼ぶ。dd.mmss を十進の度に直す。D.MS のキーは表示の桁に丸めた値を使うので、
+    /// 利用者が Fix を指定したままでも分と秒を落とさないよう、桁を分けて計算する。
+    private static let readDMS = "l:dms h:08 ( h:18 int + ( h:18 frac * 100 ) int / 60 + ( h:18 * 100 ) frac / 36 ) rtn"
+
     static let surveying = LibraryModule(id: 4, name: "測量", programs: [
         LibraryProgram("トラバース", ["北 N0", "方位角", "距離→N,E", "閉合差", "面積"], ["東 E0", "", "", "", "初期化"],
                        usage: "E' で初期化。出発点の北 A、東 A'。方位角（dd.mmss）B、距離 C で次の点（北を表示、x⇄t で東）。D で閉合差、E で面積。", """
             l:E' 0 s01 s02 s03 s04 s05 rtn
-            l:A s01 s03 rtn l:A' s02 s04 rtn l:B dms s07 rtn
+            l:A s01 s03 rtn l:A' s02 s04 rtn l:B c:dms s07 rtn
             l:C s08 deg ( r01 + r08 * r07 cos ) s09 ( r02 + r08 * r07 sin ) s10
             ( r01 * r10 - r09 * r02 ) a05 r09 s01 r10 s02 xt r01 rtn
             l:D ( ( r01 - r03 ) sq + ( r02 - r04 ) sq ) sqrt rtn
             l:E ( ( r05 + r01 * r04 - r03 * r02 ) / 2 ) abs rtn
-            """),
+            """ + " " + readDMS),
         LibraryProgram("斜距離の補正", ["斜距離", "鉛直角", "水平距離", "高低差"], usage: "斜距離 A、鉛直角（dd.mmss）B。C で水平距離、D で高低差。", """
-            l:A s01 rtn l:B dms s02 rtn
+            l:A s01 rtn l:B c:dms s02 rtn
             l:C deg ( r01 * r02 cos ) rtn l:D deg ( r01 * r02 sin ) rtn
-            """),
+            """ + " " + readDMS),
         LibraryProgram("縦断曲線", ["勾配1 %", "勾配2 %", "曲線長", "始点標高", "x→標高"], ["", "", "", "", "頂点 x"],
                        usage: "勾配 A と B、曲線長 C、始点の標高 D。始点からの距離 E で標高、E' で最高点（最低点）の位置。", """
             l:A s01 rtn l:B s02 rtn l:C s03 rtn l:D s04 rtn
@@ -119,19 +139,21 @@ extension LibraryModule {
             """),
         LibraryProgram("単曲線", ["半径 R", "交角 Δ", "接線長", "曲線長", "弦長"], ["", "", "外線長", "中央縦距"],
                        usage: "半径 A、交角（dd.mmss）B。C〜E、C'、D' で各要素。", """
-            l:A s01 rtn l:B dms ( ce / 2 ) s02 rtn
+            l:A s01 rtn l:B c:dms ( ce / 2 ) s02 rtn
             l:C deg ( r01 * r02 tan ) rtn l:D ( r01 * r02 * pi / 90 ) rtn l:E deg ( 2 * r01 * r02 sin ) rtn
             l:C' deg ( r01 * ( r02 cos 1/x - 1 ) ) rtn l:D' deg ( r01 * ( 1 - r02 cos ) ) rtn
-            """),
+            """ + " " + readDMS),
     ])
 
     static let navigation = LibraryModule(id: 5, name: "航海", programs: [
         LibraryProgram("推測航法", ["緯度", "経度", "針路", "距離→緯度", "→経度"],
-                       usage: "緯度 A、経度 B（dd.mmss、北と東が正）、針路（度）C、航程（海里）D で到着緯度、E で到着経度。中分緯度法。", """
+                       usage: "緯度 A、経度 B（dd.mmss、北と東が正）、針路（度）C、航程（海里）D で到着緯度、E で到着経度。中分緯度法。緯度が90度を越えると点滅。", """
             l:A ufix dms s01 rtn l:B ufix dms s02 rtn l:C s03 rtn
-            l:D s04 deg ( r04 * r03 cos / 60 ) s05 ( r02 + r04 * r03 sin / 60 / ( r01 + r05 / 2 ) cos ) s02
-            r05 a01 r01 g:dms
+            l:D s04 deg ( r04 * r03 cos / 60 ) s05 ( r02 + r04 * r03 sin / 60 / ( r01 + r05 / 2 ) cos + 540 ) s02
+            ( r02 / 360 ) int s06 ( r02 - 360 * r06 - 180 ) s02
+            r05 a01 90 xt r01 abs ge:CE r01 g:dms
             l:E r02 g:dms
+            l:CE 0 1/x rtn
             """ + " " + showDMS),
         LibraryProgram("大圏航法", ["緯度1", "緯度2", "距離", "初針路"], ["経度1", "経度2"],
                        usage: "出発の緯度 A と経度 A'、到着の緯度 B と経度 B'（dd.mmss）。C で距離（海里）、D で最初の針路（度）。", """
@@ -159,10 +181,10 @@ extension LibraryModule {
 
     static let aviation = LibraryModule(id: 6, name: "航空", programs: [
         LibraryProgram("風力三角形", ["真対気速度", "航路", "風向", "風速", "→機首方位"], ["", "", "", "", "→対地速度"],
-                       usage: "真対気速度 A、航路（度）B、風向（吹いてくる方位）C、風速 D。E で機首方位、E' で対地速度。", """
+                       usage: "真対気速度 A、航路（度）B、風向（吹いてくる方位）C、風速 D。E で機首方位、E' で対地速度。横風が強すぎて飛べないときは点滅。", """
             l:A s01 rtn l:B s02 rtn l:C s03 rtn l:D s04 rtn
             l:SUM deg ( r04 * ( r03 - r02 ) sin / r01 ) asin s05 rtn
-            l:E c:SUM ( ce + r02 ) g:deg
+            l:E c:SUM ( r05 + r02 ) g:deg
             l:E' c:SUM ( r01 * r05 cos - r04 * ( r03 - r02 ) cos ) rtn
             """ + " " + compass),
         LibraryProgram("密度高度と真対気速度", ["気圧高度 ft", "気温→DA", "CAS→TAS"], usage: "気圧高度（ft）A、外気温（℃）B で密度高度。較正対気速度 C で真対気速度。", """
@@ -289,7 +311,7 @@ extension LibraryModule {
         LibraryProgram("双曲線関数", ["sinh", "cosh", "tanh"], ["sinh⁻¹", "cosh⁻¹", "tanh⁻¹"], usage: "値を入れて押す。2nd 側は逆関数。", """
             l:A s01 ( ( r01 exp - r01 neg exp ) / 2 ) rtn l:B s01 ( ( r01 exp + r01 neg exp ) / 2 ) rtn
             l:C s01 ( 1 - 2 / ( ( 2 * r01 ) exp + 1 ) ) rtn
-            l:A' s01 ( r01 + ( r01 sq + 1 ) sqrt ) ln rtn l:B' s01 ( r01 + ( r01 sq - 1 ) sqrt ) ln rtn
+            l:A' s01 ( ( r01 abs + ( r01 sq + 1 ) sqrt ) ln * r01 op:10 ) rtn l:B' s01 ( r01 + ( r01 sq - 1 ) sqrt ) ln rtn
             l:C' s01 ( ( 1 + r01 ) / ( 1 - r01 ) ) sqrt ln rtn
             """),
         LibraryProgram("ガンマ関数", ["Γ(x)", "ln Γ(x)"], usage: "x A で Γ(x)、x B で ln|Γ(x)|。", """
@@ -299,7 +321,7 @@ extension LibraryModule {
             + ( 1 - ( 1 - 1 / ( 3.5 * r01 sq ) ) / ( 30 * r01 sq ) ) / ( 12 * r01 ) ) s03 rtn
             l:A c:SUM ( r03 exp / r02 ) rtn l:B c:SUM ( r03 - r02 abs ln ) rtn
             """),
-        LibraryProgram("微分方程式", ["x0", "y0", "刻み h", "→次の y"], usage: "y'=f(x,y) を本体に A' のラベルで書き、INV SBR で終える（x は RCL 01、y は RCL 02）。x0 A、y0 B、h C、D を押すたびに1刻み進めて y（x⇄t で x）。4次のルンゲ・クッタ法。", """
+        LibraryProgram("微分方程式", ["x0", "y0", "刻み h", "→次の y"], usage: "先に y'=f(x,y) を本体に A' のラベルで書き、INV SBR で終える（x は RCL 01、y は RCL 02。レジスタ 3〜7 は使わない）。その後 2nd Pgm 04 で選ぶ。x0 A、y0 B、h C、D を押すたびに1刻み進めて y（x⇄t で x）。4次のルンゲ・クッタ法。", """
             l:A s01 rtn l:B s02 rtn l:C s03 rtn
             l:SBR pgm:0 A' s07 rtn
             l:D r01 s06 r02 s04 c:SBR s05
@@ -384,7 +406,7 @@ extension LibraryModule {
 
     static let rpn = LibraryModule(id: 13, name: "RPN 電卓", programs: [
         LibraryProgram("RPN 4段スタック", ["ENTER", "+", "−", "×", "÷"], ["X⇄Y", "R↓", "yˣ", "全消去", "LAST X"],
-                       usage: "3 A 4 B のように、数を入れて ENTER、次の数を入れて演算。結果と同じ数を続けて入れるときは、先に ENTER を押す。", """
+                       usage: "3 A 4 B のように、数を入れて ENTER、次の数を入れて演算。結果と同じ数を続けて入れるときは、先に ENTER を押す。結果に +/- や √x などを直接使うと新しい数として積まれるので、符号は 1 +/- D、平方根は .5 C' のように演算で変える。", """
             l:SBR s04 ifn:1:SUM xt r05 rf:1 eq:SUM r02 s03 r01 s02 r05 s01 l:SUM r04 rtn
             l:STO s05 sf:1 rtn
             l:Exc r02 s03 r01 s02 r04 s01 rtn
