@@ -45,7 +45,7 @@ final class AppState {
         var cards: [Card]
     }
 
-    private static let file = URL.applicationSupportDirectory.appending(path: "AKARI59/state.json")
+    private static let file = URL.applicationSupportDirectory.appending(path: "AnoDentaku/state.json")
 
     init() {
         if let data = try? Data(contentsOf: Self.file), let saved = try? JSONDecoder().decode(Saved.self, from: data) {

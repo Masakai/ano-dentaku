@@ -85,7 +85,7 @@ struct CardPanel: View {
         }
         Text(state.model == .m59
              ? "読み込み：CLR を押して差し込む。書き込み：バンク番号（1〜4）2nd Write の後に差し込む。"
-             : "AKARI 58C にはカードリーダーがありません。")
+             : "Ano Dentaku 58C にはカードリーダーがありません。")
             .font(.caption).foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
 

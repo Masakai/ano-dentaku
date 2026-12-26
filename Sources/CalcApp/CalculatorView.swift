@@ -52,7 +52,7 @@ struct CalculatorView: View {
 
     private var strip: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("AKARI").font(.system(size: 17, weight: .heavy, design: .rounded)).kerning(3)
+            Text("ANO DENTAKU").font(.system(size: 17, weight: .heavy, design: .rounded)).kerning(1.5)
             Text(state.model == .m59 ? "59" : "58C").font(.system(size: 17, weight: .light, design: .rounded))
             Spacer()
             Text(state.second ? "2nd" : "").foregroundStyle(Ink.mustard)

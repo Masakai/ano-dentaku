@@ -1,4 +1,4 @@
-# AKARI 59 / 58C
+# Ano Dentaku 59 / 58C（あの電卓）
 
 TI-58C と TI-59（1970年代のキーログラム式プログラム電卓）と操作互換の、macOS 用エミュレータです。Swift と SwiftUI だけで書いてあり、外部パッケージは使っていません。
 
@@ -8,7 +8,7 @@ TI-58C と TI-59（1970年代のキーログラム式プログラム電卓）と
 
 ```bash
 bash scripts/build-app.sh
-open build/AKARI59.app
+open "build/Ano Dentaku.app"
 ```
 
 macOS 15 以降と Swift 6 以降が必要です。動作を確認した環境は macOS 27.4、Swift 6.4.4 です。

@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Akari59",
+    name: "AnoDentaku",
     platforms: [.macOS(.v15)],
     products: [
         .library(name: "CalcCore", targets: ["CalcCore"]),
