@@ -236,7 +236,7 @@ struct EngineTests {
     }
 
     /// メモリ上の表現が、負の数と負の指数でも元に戻ること
-    @Test(arguments: ["0", "1", "-0.025", "9999999999999e87", "-1e-99"]) func registerFormat(_ text: String) {
+    @Test(arguments: ["0", "1", "-0.025", "9999999999999e86", "-1e-99"]) func registerFormat(_ text: String) {
         let n = Num(Double(text)!)
         #expect(Num(steps: n.steps[...]) == n)
     }
@@ -250,5 +250,83 @@ struct EngineTests {
             #expect(calc.step(at: 0) == 0)
             #expect(calc.partition == 3)
         }
+    }
+
+    // MARK: 第三者レビューの指摘（1.1.2）
+
+    /// 押すキーと正しい表示。根拠のページは docs/01-仕様.md にある。
+    @Test(arguments: [
+        // 領域の最後で命令を打っても、異常終了せず、残りが手操作の命令として動かない
+        ("5 STO 01 GTO 478 LRN GTO 047 RCL 01", "5."), ("GTO 478 LRN GTO 123", "0."), ("GTO 478 LRN SBR Ind", "0."),
+        ("GTO 478 LRN x=t Ind", "0."), ("GTO 478 LRN Fx Ind", "0."), ("GTO 478 LRN Dsz Ind", "0."),
+        ("7 GTO 478 LRN GTO 5 lnx", "7."), ("1 GTO 479 LRN INV lnx", "0."),
+        // Nop は置数を切らない
+        ("1 2 Nop 3 + 1 =", "124."), ("LRN 1 Nop 2 rs LRN RST rs", "12."),
+        // 負の数が保留演算に残っていても印字できる
+        ("1 + ( 1 + ( 1 + ( 1 + ( 5 neg + 1 = CLR Op 05", "0."), ("1 + ( 1 + ( 1 + ( 1 + ( 1 + ( 1 + ( 1 + ( 5 neg + 1 Op 06", "1."),
+        // 範囲を超えた結果は点滅し、保存しても別の数にならない
+        ("1 EE 99 neg INV DMS", "1.-99!"), ("1 EE 99 neg INV DMS STO 01 CLR RCL 01", "1.-99"),
+        ("1 EE 60 xt 1 EE 50 neg INV PR", "1.-99!"), ("Op 11", "9.9999999 99!"), ("1 STO 03 1 EE 80 STO 01 CLR Op 11", "-9.9999999 99!"),
+        ("9.9999999 EE 99 + 9.9 EE 91 =", "9.9999999 99!"), ("9.9999999 EE 99 + 4 EE 91 =", "9.9999999 99"),
+        ("GTO 478 LRN D' neg 7 Op 17 CLR RCL 60", "0."),
+        // 逆の働きを持たないキーの前の INV は残らない
+        ("2 INV RST lnx", ".6931471806"), ("2 INV CP lnx", ".6931471806"), ("2 INV BST lnx", ".6931471806"),
+        ("LRN lnx rs LRN RST 2 INV rs", ".6931471806"), ("LRN INV lnx rs LRN RST 1 SST rs", "2.718281828"),
+        // 表示の桁数
+        ("1 / 3 * 3 * 100 = Fx 8", "100.0000000"), ("99999999 + .996 = Fx 2", "100000000.0"), (".1234567891", ".1234567891"),
+        (".12345678 neg EE 12", "-.12345678 12"), (".123456789", "0.123456789"),
+        ("123456789 EE", "123456789"), ("123456789 EE =", "1.2345679 08"),
+        // 0 乗根、「(」の直後の演算子、変換の半径と保留の段数、π/2 の正接
+        ("1 INV ^ 0 =", "1.!"), ("0 INV ^ 0 =", "1.!"), ("1 neg INV ^ 0 =", "1.!"), ("5 INV ^ 0 =", "9.9999999 99!"),
+        ("5 + ( * 3 ) =", "20.!"), ("5 + ( CE * 3 ) =", "20."), ("5 + ( INV ^ 3 ) =", "6.709975947!"),
+        ("1 EE 50 xt 0 INV PR", "0. 00"), ("2 EE 50 xt 0 INV PR", "0. 00!"), ("0 INV PR", "0."),
+        ("1 + ( 1 + ( 1 + ( 1 + ( 1 + 47.0031 DMS", "47.0031!"), ("Rad pi / 2 = tan", "9.9999999 99!"), ("Rad pi * 5 / 2 = tan", "9.9999999 99!"),
+        ("Rad 1.5707963 tan", "37320539.63"),
+        // Ind の指す先が無ければ止まる
+        ("75 STO 09 LRN Lbl A 1 Dsz Ind 09 B 5 rs Lbl B 6 rs LRN CLR A", "1.!"),
+        // 印字の準備は小数部を捨てる
+        ("3.7 Op 01", "3."), ("3.7 Op 05", "3."), ("3.7 Op 06", "3.7"),
+    ]) func reviewFindings(_ keys: String, _ expected: String) {
+        #expect(Calculator().keys(keys) == expected)
+    }
+
+    /// 58C で小数部を捨てるのは Op 01〜04 だけ（PP VI-8）
+    @Test func fractionKeptOn58C() {
+        #expect(Calculator(model: .m58C).keys("3.7 Op 04") == "3.")
+        #expect(Calculator(model: .m58C).keys("3.7 Op 05") == "3.7")
+    }
+
+    /// 平均に比べてばらつきが小さくても、標準偏差と相関係数の桁が落ちないこと（PP V-34、V-36）
+    @Test func spreadKeepsDigits() {
+        let calc = Calculator()
+        calc.keys("101.3 xt 609 S+ 103.7 xt 626 S+ 98.6 xt 586 S+ 99.9 xt 594 S+ 97.2 xt 579 S+ 100.1 xt 605 S+ INV mean")
+        #expect(calc.keys("xt") == "2.240238083")
+        #expect(Calculator().keys("1 xt 1234.5 S+ 2 xt 1234.6 S+ 3 xt 1234.8 S+ Op 13 Fx 5") == "0.98198")
+    }
+
+    /// 停止中にライブラリを使っても、R/S を2回押すと本体の続きが動くこと（PP V-43）
+    @Test func resumeAfterLibrary() {
+        let calc = Calculator(module: .master)
+        calc.keys("LRN Lbl A 1 rs 2 rs Lbl B C 9 rs Lbl C 4 rs INV SBR LRN A")
+        #expect(calc.keys("2 Pgm 24 A rs") == "5.08")
+        #expect(calc.program == 0)
+        #expect(calc.keys("rs") == "2.")
+        // サブルーチンの中で止まっていたら、呼び出し元へ戻る。
+        #expect(calc.keys("B") == "4.")
+        #expect(calc.keys("2 Pgm 24 A rs rs") == "9.")
+    }
+
+    /// Pgm の直後の R/S が、次に押したキーの行き先を変えないこと
+    @Test func stopAfterPgm() {
+        #expect(Calculator(module: .master).keys("LRN Lbl A 2 Pgm 24 rs Lbl B 7 rs LRN A B") == "7.")
+    }
+
+    /// 2nd CLR と 2nd INV は、書き込み中は 20 と 27 になる（PP V-49）
+    @Test func secondClearAndInverseCodes() {
+        let calc = Calculator()
+        for label in ["LRN", "2nd", "CLR", "2nd", "INV", "lnx", "CLR", "INV", "LRN"] {
+            calc.press(Key.rows.joined().first { $0.label == label }!)
+        }
+        #expect((0..<5).map { calc.step(at: $0) } == [20, 27, 23, 25, 22])
     }
 }

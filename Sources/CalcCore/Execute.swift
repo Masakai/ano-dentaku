@@ -2,8 +2,8 @@ import Foundation
 
 /// 命令の実行。手操作とプログラム実行で同じ処理を使う。
 extension Calculator {
-    /// 置数を確定させずに続けられる命令（数字、小数点、符号、EE、INV）
-    private static let entryCodes: Set<Int> = Set(0...9).union([93, 94, 52, 22, 27, 24])
+    /// 置数を確定させずに続けられる命令（数字、小数点、符号、EE、INV、Nop）
+    private static let entryCodes: Set<Int> = Set(0...9).union([93, 94, 52, 22, 27, 24, 68])
     /// 新しい値を作らないので、直前の演算子が有効なまま残る命令
     private static let neutralCodes: Set<Int> = [22, 27, 42, 72, 44, 74, 49, 64, 58, 57, 60, 70, 80, 66, 68, 76, 86, 96, 98, 99, 47]
 
@@ -14,6 +14,8 @@ extension Calculator {
         if !Self.entryCodes.contains(op) { finishEntry() }
         let dangling = afterOperator
         if !Self.neutralCodes.contains(op) { afterOperator = false }
+        let opened = afterParen
+        if op != 68 { afterParen = op == 53 }
 
         switch op {
         case 0...9: enterDigit(op)
@@ -32,7 +34,9 @@ extension Calculator {
             format.sci = false
 
         // 四則とかっこ
-        case 85, 75, 65, 55, 45: binary(op == 45 && inv ? -45 : op, dangling: dangling)
+        case 85, 75, 65, 55, 45: 
+            if opened { error = true }
+            binary(op == 45 && inv ? -45 : op, dangling: dangling)
         case 95:
             dropDangling(dangling)
             parens = []
@@ -61,7 +65,7 @@ extension Calculator {
         case 60: angle = .deg
         case 70: angle = .rad
         case 80: angle = .grad
-        case 88: x = inv ? toDMS(format.shown(x)) : fromDMS(format.shown(x))
+        case 88: needsFourLevels { x = check(inv ? toDMS(format.shown(x)) : fromDMS(format.shown(x))) }
         case 37: needsFourLevels { inv ? toPolar() : toRectangular() }
 
         // 表示形式
@@ -115,7 +119,10 @@ extension Calculator {
         case 36: if let n = next() { select(n) }
         case 62: if let n = indirect() { select(n) }
         case 81: resetPointer()
-        case 91: stop()
+        case 91:
+            // Pgm の直後に止めたら、ライブラリの選択を後の操作に持ち越さない。
+            pendingProgram = nil
+            stop()
         case 66: pauseRequested = running && program == 0 && !protected
 
         // 特殊機能と周辺機器
@@ -200,8 +207,8 @@ extension Calculator {
         }
         if var en = entry {
             format.sci = true
-            // 9桁以上の置数には指数を付けられない。
-            guard en.digitCount <= 8 else { finishEntry(); return }
+            // 9桁以上の置数には指数を付けられず、次の演算から指数表示になる（PP V-6）。
+            guard en.digitCount <= 8 else { return }
             en.hasExponent = true
             en.editingExponent = true
             entry = en
@@ -256,7 +263,9 @@ extension Calculator {
             case 65: x = check(a * x)
             case 55: x = divide(a, x)
             case 45: power(a, x.double)
-            default: x.isZero ? (x = fail(.overflow)) : power(a, 1 / x.double)
+            // 0 乗根は、0 と ±1 なら 1、ほかは上限の値を点滅させる（PP V-21）。
+            case -45 where x.isZero: x = fail(a.isZero || a.magnitude == .one ? .one : .overflow)
+            default: power(a, 1 / x.double)
             }
         }
     }
@@ -310,7 +319,8 @@ extension Calculator {
 
     private func tangent() {
         let c = cosine(x)
-        if c == 0 { x = fail(.overflow) } else { setX(sine(x) / c, exact: true) }
+        // 13桁の π/2 では余弦がちょうど 0 にならないので、桁の誤差の範囲を 0 とみなす。
+        if abs(c) < 1e-12 { x = fail(.overflow) } else { setX(sine(x) / c, exact: true) }
     }
 
     private func arc(_ f: (Double) -> Double) {
@@ -342,10 +352,13 @@ extension Calculator {
     /// 角度は第4象限だけ負の値になる（-90°〜270°）。
     private func toPolar() {
         let a = t.double, b = x.double
-        t = check(Num(hypot(a, b)))
+        let r = hypot(a, b)
+        // 半径が 10^±50 の範囲を外れたら点滅させる（PP B-2）。
+        if r != 0, !(1e-50...1e50).contains(r) { error = true }
+        t = check(Num(r))
         var th = atan2(b, a)
         if th < -.pi / 2 { th += 2 * .pi }
-        x = Num(fromRadians(th))
+        x = check(Num(fromRadians(th)))
     }
 
     // MARK: メモリ
@@ -396,7 +409,7 @@ extension Calculator {
         if let a = readAddress(), taken { jump(a) }
     }
 
-    private func codeList(_ p: Int) -> [UInt8] {
+    func codeList(_ p: Int) -> [UInt8] {
         p == 0 ? Array(memory[..<programSteps]) : module?.programs[p - 1].steps ?? []
     }
 
@@ -424,6 +437,7 @@ extension Calculator {
     private func call(_ a: Address) {
         let target = pendingProgram ?? program
         pendingProgram = nil
+        segmentDone = false
         guard let to = resolve(a, in: target) else { return }
         if running {
             // 戻り番地は6段まで。7段目からは覚えず、点滅もしない（PP D-2）。
@@ -437,14 +451,24 @@ extension Calculator {
     }
 
     private func ret() {
-        guard let back = calls.popLast() else { stop(); return }
+        guard let back = calls.popLast() else {
+            segmentDone = program != 0
+            stop()
+            return
+        }
         program = back.program
         pc = back.step
     }
 
     private func decrement(_ inv: Bool) {
-        guard let n = readDigit() else { return }
-        guard n < registerCount else { error = true; _ = readAddress(); return }
+        guard let d = next(), let n = d == 40 ? indirect() : d else { return }
+        guard n < registerCount else {
+            error = true
+            _ = readAddress()
+            // Ind の指す先が無ければ、ほかの命令と同じく止める（PP V-69）。
+            if d == 40 { stop() }
+            return
+        }
         let v = readRegister(n)
         var r = v.isNegative ? v + .one : v - .one
         // 大きさを1減らす。0 をまたいだら 0 とみなす。
@@ -456,9 +480,11 @@ extension Calculator {
     private func select(_ n: Int) {
         guard n <= module?.programs.count ?? 0 else { error = true; return }
         if running { pendingProgram = n; return }
+        if program == 0 { suspended = (pc, calls) }
         program = n
         pc = 0
         calls = []
+        segmentDone = false
     }
 
     // MARK: 統計
@@ -483,27 +509,32 @@ extension Calculator {
     private func variances() -> (Num, Num) {
         let n = readRegister(3)
         func variance(_ sum: Int, _ squares: Int) -> Num {
-            let m = divide(readRegister(sum), n)
-            return divide(readRegister(squares), n) - m * m
+            if n.isZero { return fail(.overflow) }
+            let m = readRegister(sum) / n
+            return check(readRegister(squares) / n - m * m)
         }
         return (variance(1, 2), variance(4, 5))
     }
 
+    /// 平均からの差の2乗の合計。丸めた平均を2乗すると桁落ちするので、合計から直接求める（PP V-34）。
+    private func squaredDeviations(_ sum: Int, _ squares: Int) -> Num {
+        let s = readRegister(sum)
+        return readRegister(squares) - divide(s * s, readRegister(3))
+    }
+
     private func deviation() {
-        let n = readRegister(3)
-        let (vy, vx) = variances()
-        func deviate(_ v: Num) -> Num {
-            let s = divide(v * n, n - .one)
+        func deviate(_ d: Num) -> Num {
+            let s = divide(d, readRegister(3) - .one)
             if s.isNegative { error = true }
             return Num(s.magnitude.double.squareRoot())
         }
-        t = deviate(vx)
-        x = deviate(vy)
+        t = deviate(squaredDeviations(4, 5))
+        x = deviate(squaredDeviations(1, 2))
     }
 
     private func line() -> (slope: Num, intercept: Num)? {
         let n = readRegister(3), sy = readRegister(1), sx = readRegister(4)
-        let den = readRegister(5) - divide(sx * sx, n)
+        let den = squaredDeviations(4, 5)
         guard !(n < Num(2)), !den.isZero else { error = true; return nil }
         let slope = check((readRegister(6) - sx * sy / n) / den)
         return (slope, check((sy - slope * sx) / n))
@@ -512,6 +543,8 @@ extension Calculator {
     // MARK: 特殊機能（Op）
 
     private func special(_ n: Int) {
+        // 印字の準備をする命令は、表示中の数の小数部を捨てる（PP VI-8）。
+        if (model == .m59 ? 0...5 : 1...4).contains(n) { x = x.integer }
         switch n {
         case 0: for i in 4...7 { hir[i] = .zero }
         case 1...4: hir[3 + n] = Num(x.magnitude.int % 10_000_000_000)
@@ -528,9 +561,9 @@ extension Calculator {
         case 13:
             needsFourLevels {
                 guard let l = line() else { return }
-                let (vy, vx) = variances()
-                guard !vy.isZero, !l.slope.isZero else { error = true; return }
-                x = Num(l.slope.double * (vx.double / vy.double).squareRoot())
+                let dy = squaredDeviations(1, 2)
+                guard !dy.isZero, !l.slope.isZero else { error = true; return }
+                x = Num(l.slope.double * (squaredDeviations(4, 5).double / dy.double).squareRoot())
             }
         case 14: needsFourLevels { if let l = line() { x = check(l.slope * x + l.intercept) } }
         case 15: needsFourLevels { if let l = line() { x = divide(x - l.intercept, l.slope) } }
@@ -567,9 +600,9 @@ extension Calculator {
 
     static let characters = Array(" 0123456789ABCDE-FGHIJKLMNOPQRST.UVWXYZ+×*√πe(),↑%⇄/='ˣx̄²?÷!‖Δ∏Σ")
 
-    /// 2桁ずつの文字コード（各桁 0〜7）を5文字にする。
+    /// 2桁ずつの文字コード（各桁 0〜7）を5文字にする。保留中の演算と場所を共有するので、負の数もありうる。
     private func text(_ v: Num) -> String {
-        let s = Array(String(format: "%010ld", v.int))
+        let s = Array(String(format: "%010ld", v.magnitude.int))
         return stride(from: 0, to: 10, by: 2).map { i -> String in
             let a = Int(String(s[i]))!, b = Int(String(s[i + 1]))!
             return a < 8 && b < 8 ? String(Self.characters[a * 8 + b]) : " "

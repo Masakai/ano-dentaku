@@ -44,7 +44,8 @@ public struct Num: Equatable, Sendable {
     public var double: Double { m == 0 ? 0 : Double("\(m)e\(e - 12)")! }
     public var isZero: Bool { m == 0 }
     public var isNegative: Bool { m < 0 }
-    public var inRange: Bool { m == 0 || (-99...99).contains(e) }
+    /// 表示の8桁に丸めて 10^100 になる値も範囲外とする（上限は PP B-1）。
+    public var inRange: Bool { m == 0 || (-99...98).contains(e) || e == 99 && abs(m) < 9_999_999_950_000 }
     public var magnitude: Num { m < 0 ? -self : self }
 
     public static prefix func - (a: Num) -> Num { Num(rawM: -a.m, e: a.e) }
@@ -128,5 +129,7 @@ public struct Num: Equatable, Sendable {
         let exp = v / 10 % 100
         let sign = v % 10
         self.init(sign & 2 != 0 ? -mant : mant, unit: (sign & 4 != 0 ? -exp : exp) - 12)
+        // プログラムやカードの内容を数として読むと、表せない指数になりうる。
+        if !inRange { self = e < 0 ? .zero : isNegative ? -.overflow : .overflow }
     }
 }

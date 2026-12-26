@@ -40,6 +40,17 @@ private struct Seeded: RandomNumberGenerator {
                     for label in ["CLR", "\(Int.random(in: 0...9, using: &random))", "2nd", "9", "1", "7"] {
                         calc.press(keys.first { $0.label == label }!)
                     }
+                case 2 where !calc.waitingForCard:
+                    // 領域の終わりの近くに書き込む
+                    calc.stop()
+                    calc.pc = max(calc.programSteps - Int.random(in: 1...3, using: &random), 0)
+                    calc.program = 0
+                    if !calc.learning { calc.press(keys.first { $0.label == "LRN" }!) }
+                case 3:
+                    // 深いかっこの中に負の数を置く
+                    for label in ["CLR"] + [[String]](repeating: ["(", "7", "+/−", "+"], count: 7).joined() {
+                        calc.press(keys.first { $0.label == label }!)
+                    }
                 default: calc.press(keys.randomElement(using: &random)!)
                 }
                 calc.run(limit: 300)

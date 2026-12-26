@@ -80,6 +80,7 @@ struct CardPanel: View {
             }
             .pickerStyle(.segmented)
             .fixedSize()
+            .disabled(state.passing != nil)
             Button(state.waitingToWrite ? "差し込んで書き込む" : "差し込んで読み込む", systemImage: "arrow.left.to.line") {
                 Task { await state.passCard() }
             }

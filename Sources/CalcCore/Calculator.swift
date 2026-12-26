@@ -17,6 +17,11 @@ public struct ConstantMemory: Codable, Sendable {
     var steps: [UInt8]
     var partition: Int
     var fix: Int?
+
+    public func isValid(for model: Model) -> Bool {
+        steps.count == model.registers * 8 && steps.allSatisfy { $0 < 100 }
+            && (0...model.maxPartition).contains(partition) && (0...8).contains(fix ?? 0)
+    }
 }
 
 /// 計算機本体。キー入力、表示、プログラム実行、カードの読み書きを扱う。
@@ -77,7 +82,9 @@ public final class Calculator {
     var hir = [Num](repeating: .zero, count: 8)
     var operators: [Int] = []
     var parens: [Int] = []
+    /// 直前が演算子、または「(」だったか
     var afterOperator = false
+    var afterParen = false
     public internal(set) var error = false
     public internal(set) var format = DisplayFormat()
     public internal(set) var angle = AngleMode.deg
@@ -99,6 +106,10 @@ public final class Calculator {
     public internal(set) var pc = 0
     var calls: [Position] = []
     var pendingProgram: Int?
+    /// 手操作でライブラリに移ったときの、本体の番地と戻り番地。R/S 2回で続きに戻る（PP V-43）。
+    var suspended: (step: Int, calls: [Position])?
+    /// 手操作で呼んだライブラリの処理が終わったか
+    var segmentDone = false
     /// Pause 命令で表示を見せる要求。画面側が読んで false に戻す。
     public var pauseRequested = false
 
@@ -131,7 +142,9 @@ public final class Calculator {
         if running && !pauseRequested { return "[" }
         if waitingForCard { return "" }
         if let entry, entry.result == nil {
-            let mant = (entry.negative ? "-" : "") + (entry.mantissa.isEmpty ? "0" : entry.mantissa)
+            // 桁を使い切ったら、小数点の前の 0 は出さない（PP V-2）。
+            let full = entry.digitCount == (entry.hasExponent ? 8 : 10) && entry.mantissa.hasPrefix("0.")
+            let mant = (entry.negative ? "-" : "") + (entry.mantissa.isEmpty ? "0" : String(entry.mantissa.dropFirst(full ? 1 : 0)))
             guard entry.hasExponent else { return mant }
             return mant + (entry.exponentNegative ? "-" : " ") + String(format: "%02d", Int(entry.exponent) ?? 0)
         }
@@ -172,11 +185,11 @@ public final class Calculator {
     private func reset() {
         let fresh = Calculator(model: model, module: module)
         x = .zero; t = .zero; entry = nil
-        hir = fresh.hir; operators = []; parens = []; afterOperator = false
+        hir = fresh.hir; operators = []; parens = []; afterOperator = false; afterParen = false
         error = false; format = fresh.format; angle = .deg
         second = false; inverse = false; operands = []; digits = ""; codes = []; immediate = nil
         memory = fresh.memory; partition = fresh.partition; flags = fresh.flags; protected = false
-        program = 0; pc = 0; calls = []; pendingProgram = nil
+        program = 0; pc = 0; calls = []; pendingProgram = nil; suspended = nil; segmentDone = false
     }
 
     public var constantMemory: ConstantMemory {
@@ -185,8 +198,7 @@ public final class Calculator {
 
     public func restore(_ c: ConstantMemory) {
         // 保存ファイルが書き換えられていても、範囲外の値は受け取らない。
-        guard c.steps.count == memory.count, c.steps.allSatisfy({ $0 < 100 }),
-              (0...model.maxPartition).contains(c.partition), (0...8).contains(c.fix ?? 0) else { return }
+        guard c.isValid(for: model) else { return }
         memory = c.steps
         partition = c.partition
         format.fix = c.fix
@@ -223,10 +235,11 @@ public final class Calculator {
         if key.label == "2nd" { second.toggle(); return }
         // INV は 2nd の前後どちらで押してもよい。
         if key.label == "INV" {
-            if learning || !operands.isEmpty { second = false; handle(22) } else { inverse.toggle() }
+            if learning || !operands.isEmpty { handle(learning && second ? 27 : 22); second = false } else { inverse.toggle() }
             return
         }
-        let code = second && !key.label2.isEmpty ? key.code2 : key.code
+        // 書き込み中の 2nd CLR は、CLR と別のコード 20 になる（PP V-49）。
+        let code = second && (!key.label2.isEmpty || learning) ? key.code2 : key.code
         second = false
         handle(code)
     }
@@ -274,6 +287,7 @@ public final class Calculator {
 
     private func feed(_ code: Int) {
         let isDigit = code < 10
+        let wasLearning = learning
         switch operands[0] {
         case .register, .registerOnly:
             if isDigit {
@@ -289,7 +303,11 @@ public final class Calculator {
             }
         case .digit:
             if isDigit { emit(code); finishOperand(); return }
-            if code == 40 { emit(40); operands[0] = .registerOnly; return }
+            if code == 40 {
+                emit(40)
+                if !operands.isEmpty { operands[0] = .registerOnly }
+                return
+            }
         case .address:
             if isDigit {
                 digits += "\(code)"
@@ -300,7 +318,7 @@ public final class Calculator {
                 if code == 40 {
                     let last = learning ? Int(memory[pc - 1]) : codes[codes.count - 1]
                     if last == 61 { replaceLast(83) } else { emit(40) }
-                    operands[0] = .registerOnly
+                    if !operands.isEmpty { operands[0] = .registerOnly }
                     return
                 }
                 if !Self.notLabel.contains(code) { emit(code); finishOperand(); return }
@@ -321,13 +339,16 @@ public final class Calculator {
             finishOperand()
         }
         // SBR の短縮アドレスでプログラムが動き出したら、確定に使ったキーは実行中の打鍵として捨てる。
-        if running { return }
+        // 書き込みで領域が埋まって計算モードに戻ったときも、手操作の命令としては扱わない。
+        if running || wasLearning && !learning { return }
         if code == 22, !learning, operands.isEmpty { inverse.toggle() } else { handle(code) }
     }
 
     private func emitAddress() {
         let n = Int(digits)!
         emit(n / 100)
+        // 領域が埋まったら、入りきらない下2桁は捨てる。
+        if operands.isEmpty { return }
         emit(n % 100)
         finishOperand()
     }
@@ -353,7 +374,8 @@ public final class Calculator {
             operands = operandList(code)
             emit(code)
         }
-        inverse = code == 22
+        // 最後の番地に書いた INV は、計算モードには持ち越さない。
+        inverse = learning && (code == 22 || code == 27)
     }
 
     // MARK: 計算モードのキー
@@ -373,14 +395,28 @@ public final class Calculator {
             mode = .running
             step()
             stop()
+            pauseRequested = false
             // カード待ちに入っても、差し込んだ後に続きを実行しない。
             if waitingForCard { mode = .waitingForCard(writing: waitingToWrite, resumes: false) }
-        case 51, 46, 56, 40, 66: break
+        // 逆の働きを持たないキーの前の INV は無視する（PP V-4）。
+        case 51, 46, 56, 40, 66: inverse = false
         case 91:
             finishEntry()
+            if segmentDone, let main = suspended {
+                resetPointer(clearFlags: false)
+                pc = main.step
+                calls = main.calls
+                inverse = false
+                return
+            }
+            // プログラムが INV の直後で止まっていたときは、続きのために残す。
+            if pc == 0 || codeList(program).dropFirst(pc - 1).first != 22 { inverse = false }
             mode = .running
-        case 81: resetPointer()
+        case 81:
+            inverse = false
+            resetPointer()
         case 29:
+            inverse = false
             for i in 0..<programSteps { memory[i] = 0 }
             t = .zero
             protected = false
@@ -406,6 +442,8 @@ public final class Calculator {
         pc = 0
         calls = []
         pendingProgram = nil
+        suspended = nil
+        segmentDone = false
         if clearFlags { flags = [Bool](repeating: false, count: 10) }
     }
 

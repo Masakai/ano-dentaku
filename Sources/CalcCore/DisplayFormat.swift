@@ -17,7 +17,8 @@ public struct DisplayFormat: Codable, Equatable, Sendable {
         let places = min(fix ?? 10, 10 - (x.isZero ? 1 : intDigits))
         let r = x.rounded(digits: x.e + 1 + places)
         if r.e >= 10 { return exponentString(x) }
-        return fixed(r, places: places, keepZeros: fix != nil)
+        // 丸めで整数部の桁が増えたら、小数を減らして10桁に収める。
+        return fixed(r, places: min(places, 10 - max(r.e + 1, 0)), keepZeros: fix != nil)
     }
 
     /// 表示されている値。EE や D.MS は、この丸めた値を使う。

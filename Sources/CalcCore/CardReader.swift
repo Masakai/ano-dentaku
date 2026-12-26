@@ -9,7 +9,7 @@ extension Calculator {
         finishEntry()
         var result = card
         if error || !(format.fix ?? 0 == 0) {
-            reject(x.int % 100)
+            reject(lowDigits)
         } else if writing {
             write(&result, side)
         } else {
@@ -18,6 +18,9 @@ extension Calculator {
         if case .waitingForCard(_, resumes: true) = mode { mode = .running } else { mode = .ready }
         return result
     }
+
+    /// 整数部の下2桁。大きすぎて Int に収まらない値では 0 になる。
+    private var lowDigits: Int { abs(x.int) == .max ? 0 : x.int % 100 }
 
     private func reject(_ n: Int) {
         x = Num(n)
@@ -28,7 +31,7 @@ extension Calculator {
 
     private func write(_ card: inout Card, _ side: Int) {
         let n = x.int
-        guard (1...4).contains(abs(n)) else { reject(n % 100); return }
+        guard (1...4).contains(abs(n)) else { reject(lowDigits); return }
         let range = bankRange(abs(n))
         let programOnly = range.upperBound <= programSteps
         if protected && programOnly { reject(n); return }
@@ -40,7 +43,7 @@ extension Calculator {
 
     private func read(_ side: CardSide?) {
         let n = x.int
-        guard (0...4).contains(abs(n)) else { reject(n % 100); return }
+        guard (0...4).contains(abs(n)) else { reject(lowDigits); return }
         // 何も記録されていない面は読み取りエラー（0 の点滅）になる。
         guard let side else { reject(0); return }
         let forced = n < 0 && !side.protected

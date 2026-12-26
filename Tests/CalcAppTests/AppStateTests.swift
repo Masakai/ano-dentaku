@@ -117,6 +117,13 @@ import Testing
         #expect(makeState().cards.allSatisfy { $0.isValid })
     }
 
+    /// 58C のメモリやモジュールの番号がおかしい保存ファイルも、黙って捨てずに残すこと
+    @Test(arguments: [(479, 4, 2), (480, 7, 2), (480, 4, 99)]) func brokenMemoryIsKept(_ count: Int, _ partition: Int, _ module: Int) throws {
+        let steps = [String](repeating: "0", count: count).joined(separator: ",")
+        try Data(#"{"model":"m58C","module":\#(module),"memory":{"steps":[\#(steps)],"partition":\#(partition)},"cards":[]}"#.utf8).write(to: file)
+        #expect(makeState().notice?.contains("state-broken-") == true)
+    }
+
     // MARK: カード
 
     @Test func readingCard() async {
@@ -184,6 +191,57 @@ import Testing
         #expect(state.cards == rest)
     }
 
+    /// カードの通過中に keys を押したり change を行ったりしてから、通り終わるまで待つ。
+    private func pass(_ state: AppState, _ change: () -> Void) async {
+        let pass = Task { await state.passCard() }
+        await wait { state.passing != nil }
+        change()
+        await pass.value
+    }
+
+    /// 通過中に面を切り替えても、差し込んだときの面に書くこと
+    @Test func switchingSideWhilePassing() async {
+        let state = makeState(travelTime: .milliseconds(300))
+        let index = state.cards.firstIndex { $0.title == "原子量" }!
+        let before = state.cards[index]
+        state.selection = before.id
+        press(state, "3 2nd R/S")
+        await pass(state) { state.side = 1 }
+        #expect(state.cards[index].sides[0]?.bank == 3)
+        #expect(state.cards[index].sides[1] == before.sides[1])
+    }
+
+    /// 通過中のキー操作で、読み込みが書き込みに、書き込みが読み込みに変わらないこと
+    @Test func switchingModeWhilePassing() async {
+        let state = makeState(travelTime: .milliseconds(300))
+        state.selection = state.cards.first { $0.title == "二次方程式" }!.id
+        let cards = state.cards
+        let memory = state.calc.memory
+        await pass(state) { press(state, "1 2nd R/S") }
+        #expect(state.cards == cards)
+        #expect(state.waitingToWrite)
+        await pass(state) { press(state, "R/S") }
+        #expect(state.cards == cards)
+        #expect(state.calc.memory == memory)
+        #expect(state.windowLabel == nil)
+    }
+
+    /// 通過中に受け付けない状態になったら、カードを窓に出さないこと
+    @Test(arguments: ["off", "LRN"]) func unreadableWhilePassing(_ action: String) async {
+        let state = makeState(travelTime: .milliseconds(300))
+        await pass(state) { action == "off" ? state.togglePower() : press(state, "LRN") }
+        #expect(state.windowLabel == nil)
+    }
+
+    /// 大きな数を表示したまま通すと、下2桁の 0 が点滅すること（PP VII-3）
+    @Test func hugeNumberIsRejected() async {
+        let state = makeState()
+        press(state, "1 EE 2 0")
+        await state.passCard()
+        #expect(state.calc.value == 0)
+        #expect(state.flashing)
+    }
+
     @Test func m58CRejectsCards() async {
         let state = makeState()
         state.change(model: .m58C)
@@ -233,6 +291,22 @@ import Testing
         #expect(state.tape.count == 2000)
         state.cutTape()
         #expect(state.tape.isEmpty)
+    }
+
+    /// 2nd を押した後に「選ぶ」を押しても、プログラムを書き換えないこと
+    @Test func selectingLibraryProgramAfterSecond() {
+        let state = makeState()
+        press(state, "LRN 5 5 5 LRN RST 2nd")
+        state.select(program: 16)
+        #expect(state.program == 16)
+        #expect(state.calc.memory.prefix(3) == [5, 5, 5])
+    }
+
+    /// SST で Pause を実行した後の R/S が、待たずに動き出すこと
+    @Test func pauseInSingleStep() {
+        let state = makeState()
+        press(state, "LRN 2nd GTO 1 LRN RST SST")
+        #expect(!state.calc.pauseRequested)
     }
 
     @Test func selectingLibraryProgram() {

@@ -69,7 +69,9 @@ final class AppState {
         self.travelTime = travelTime
         self.misreadRate = misreadRate
         if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode(Saved.self, from: data),
-           saved.version ?? 1 <= Saved.currentVersion, saved.cards.allSatisfy({ $0.isValid }) {
+           saved.version ?? 1 <= Saved.currentVersion, saved.cards.allSatisfy({ $0.isValid }),
+           saved.module == nil || LibraryModule.all.contains(where: { $0.id == saved.module }),
+           saved.model == .m59 || saved.memory.isValid(for: saved.model) {
             calc = Calculator(model: saved.model, module: LibraryModule.all.first { $0.id == saved.module })
             if saved.model == .m58C { calc.restore(saved.memory) }
             cards = saved.cards
@@ -158,7 +160,8 @@ final class AppState {
     }
 
     func select(program n: Int) {
-        for label in ["2nd", "LRN", "\(n / 10)", "\(n % 10)"] {
+        // 2nd が先に押されていれば、もう一度押して取り消さない。
+        for label in (calc.second ? [] : ["2nd"]) + ["LRN", "\(n / 10)", "\(n % 10)"] {
             calc.press(Key.rows.joined().first { $0.label == label }!)
         }
         refresh()
@@ -188,20 +191,25 @@ final class AppState {
         return cards.first { $0.id == windowCard }.map { ($0.title, $0.labels, $0.labels2) }
     }
 
-    var canPassCard: Bool { isOn && model.hasCardReader && passing == nil && !calc.running && !calc.learning }
+    /// カードを読み書きできる状態か。通り終わったときにも調べ直す。
+    private var acceptsCard: Bool { isOn && model.hasCardReader && !calc.running && !calc.learning }
+
+    var canPassCard: Bool { acceptsCard && passing == nil }
 
     /// 選んだカードをスロットに通す。通り終わったところで読み書きの結果が表示される。
     func passCard() async {
         guard canPassCard, let card = selected else { return }
+        // 面と読み書きの別は、差し込んだときのものを使う。
+        let side = side, writing = calc.waitingToWrite
         passing = card
         progress = 0
         try? await Task.sleep(for: .milliseconds(30))
         progress = 1
         try? await Task.sleep(for: travelTime)
         passing = nil
-        // 通っている間に捨てられたカードは読み書きしない。
-        guard let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
-        if misreads, !calc.waitingToWrite, Double.random(in: 0..<1) < misreadRate {
+        // 通っている間に、カードが捨てられたり、本体の状態や読み書きの別が変わったりしたら、何もしない。
+        guard let index = cards.firstIndex(where: { $0.id == card.id }), acceptsCard, calc.waitingToWrite == writing else { return }
+        if misreads, !writing, Double.random(in: 0..<1) < misreadRate {
             // 未記録のカードを通したことにして点滅させる。手持ちのカードとメモリは変わらない。
             _ = calc.insert(Card(), side: side)
         } else {
