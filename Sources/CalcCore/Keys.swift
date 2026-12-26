@@ -32,15 +32,22 @@ public struct Key: Hashable, Sendable {
     }()
 }
 
-/// プログラムリストに印字する略号
-public func mnemonic(_ code: Int) -> String {
-    if code < 10 { return "\(code)" }
-    let merged = [27: "INV", 62: "PG*", 63: "EX*", 64: "PD*", 72: "ST*", 73: "RC*", 74: "SM*",
-                  82: "HIR", 83: "GO*", 84: "OP*", 92: "RTN", 20: "CLR"]
-    if let s = merged[code] { return s }
-    for key in Key.rows.joined() {
-        if key.code == code { return key.label }
-        if key.code2 == code, !key.label2.isEmpty { return key.label2 }
-    }
-    return "\(code)"
+/// 一覧とトレースで印字する命令の記号（PP VI-6）。コードの順に10個ずつ並べる。
+private let symbols = """
+    0 1 2 3 4 5 6 7 8 9
+    E' A B C D E A' B' C' D'
+    CLR 21 INV LNX CE CLR 26 INV LOG CP
+    TAN LRN X≷T X² √X 1/X PGM P/R SIN COS
+    IND SST STO RCL SUM Yˣ INS CMS EXC PRD
+    IXI BST EE ( ) ÷ DEL ENG FIX INT
+    DEG GTO PG* EX* PD* × PAU EQ NOP OP
+    RAD SBR ST* RC* SM* - LBL GE Σ+ x̄
+    GRD RST HIR GO* OP* + STF IFF DMS π
+    LST R/S RTN . +/- = WRT DSZ ADV PRT
+    """.split(whereSeparator: \.isWhitespace).map(String.init)
+
+/// 命令の記号を3桁の欄に置く。1文字の記号は中央に、ほかは左に寄せる。
+func symbolField(_ code: Int) -> String {
+    let s = symbols[code]
+    return (s.count == 1 ? " " + s : s).padding(toLength: 3, withPad: " ", startingAt: 0)
 }

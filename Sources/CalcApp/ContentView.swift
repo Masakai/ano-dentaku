@@ -80,6 +80,7 @@ struct CardPanel: View {
             }
             .pickerStyle(.segmented)
             .fixedSize()
+            .disabled(state.passing != nil)
             Button(state.waitingToWrite ? "差し込んで書き込む" : "差し込んで読み込む", systemImage: "arrow.left.to.line") {
                 Task { await state.passCard() }
             }
@@ -172,16 +173,26 @@ struct PrinterPanel: View {
 
     var body: some View {
         HStack {
-            Text("20桁の感熱紙プリンター").font(.caption).foregroundStyle(.secondary)
+            Toggle("つなぐ", isOn: Binding(get: { state.printerAttached }, set: { state.attachPrinter($0) }))
+                .toggleStyle(.switch)
             Spacer()
+            Button("コピー") { state.copyTape() }.disabled(state.tape.isEmpty)
             Button("紙を切る") { state.cutTape() }.disabled(state.tape.isEmpty)
         }
+        .controlSize(.small)
+        HStack {
+            Button("PRINT") { state.printDisplay() }
+                .help("表示中の数を印字する（2nd Prt と同じ）")
+            Button("ADV") { state.advancePaper() }
+                .buttonRepeatBehavior(.enabled)
+                .help("紙を1行送る。押している間は送り続ける")
+            Toggle("TRACE", isOn: Binding(get: { state.tracing }, set: { state.trace($0) }))
+                .toggleStyle(.button)
+                .help("計算を1段階ずつ印字する")
+        }
+        .disabled(!state.printerAttached)
         ScrollView {
-            Text(state.tape.joined(separator: "\n"))
-                .font(.system(size: 14, design: .monospaced))
-                .foregroundStyle(Color(red: 0.2, green: 0.2, blue: 0.45))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            TapeView(lines: state.tape)
                 .padding(14)
                 .accessibilityIdentifier("tape")
         }
