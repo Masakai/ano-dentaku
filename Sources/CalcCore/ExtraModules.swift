@@ -32,12 +32,13 @@ extension LibraryModule {
             l:D s04 ( ( r01 - r04 ) * r03 sqrt / r02 ) rtn
             l:E ( r03 - 1 ) rtn
             """),
-        LibraryProgram("正規分布と逆関数", ["x→Q", "Q→x"], usage: "x A で上側確率、確率 B で上側点。", """
+        LibraryProgram("正規分布と逆関数", ["x→Q", "Q→x"], usage: "x A で上側確率、確率 B で上側点。確率が 0 と 1 の間にないときは点滅。", """
             l:A c:SUM rtn
-            l:B s04 .5 xt r04 ge:neg c:RCL rtn l:neg ( 1 - r04 ) s04 c:RCL neg rtn
+            l:B s04 cp eq:CE lt:CE ( 1 - r04 ) eq:CE lt:CE .5 xt r04 ge:neg c:RCL rtn l:neg ( 1 - r04 ) s04 c:RCL neg rtn
             l:RCL ( r04 sq 1/x ln sqrt ) s05 ( ( .010328 * r05 + .802853 ) * r05 + 2.515517 ) s06
             ( ( ( .001308 * r05 + .189269 ) * r05 + 1.432788 ) * r05 + 1 ) s07 ( r05 - r06 / r07 ) s08
             c:SUM ( ( ce - r04 ) / r01 ) a08 r08 rtn
+            l:CE 0 1/x rtn
             """ + " " + normalUpper),
         LibraryProgram("t 分布", ["自由度", "t→両側P"], usage: "自由度 A、t 値 B で両側確率。", """
             l:A s01 rtn

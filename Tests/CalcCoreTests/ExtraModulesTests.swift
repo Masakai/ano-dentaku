@@ -126,6 +126,8 @@ struct ExtraModulesTests {
     // MARK: 例にない入力で見つかった誤り（1.1.2 で修正）
 
     @Test func statisticsWideRange() {
+        // 確率が 0 と 1 の間にない
+        for p in ["0", "1", "1.5", ".2 neg"] { check(.statistics, [("Pgm 02 \(p) B", "9.9999999 99!")]) }
         // 大きな χ²、大きな自由度、範囲外
         check(.statistics, [("Pgm 04 1 A 70 B", "5.9304459-17"), ("10 A 100 B", "5.449702-17"), ("120 A 146.57 B", ".0499845964"),
                             ("0 A", "9.9999999 99!")])
