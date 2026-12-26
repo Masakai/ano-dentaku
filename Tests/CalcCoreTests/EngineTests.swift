@@ -186,4 +186,7 @@ struct EngineTests {
         c.keys("Op 00 5370004236 Op 01 44610037 Op 02 1736373600 Op 03 463030300 Op 04 Op 05")
         #expect(c.tape == ["π² VS X% TESTS 3/22 "])
     }
+
+    @Test(arguments: [("42.", "42"), ("-0.5", "-0.5"), ("9.64 04", "9.64e04"), ("-4.962-12", "-4.962e-12"), ("1.-99", "1e-99"), ("-12", "-12")])
+    func plainText(_ display: String, _ expected: String) { #expect(plainNumber(display) == expected) }
 }

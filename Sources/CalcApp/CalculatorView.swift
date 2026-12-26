@@ -129,7 +129,7 @@ struct CalculatorView: View {
 
     private static let typedKeys: [Character: String] = [
         "+": "+", "-": "−", "*": "×", "/": "÷", "=": "=", "\r": "=", ".": ".", "(": "(", ")": ")", "^": "yˣ",
-        "\u{1B}": "CLR", "\u{7F}": "CE", "a": "A", "b": "B", "c": "C", "d": "D", "e": "E", "i": "INV", "s": "2nd", "r": "R/S",
+        "\u{1B}": "CLR", "\u{7F}": "CE", "a": "A", "b": "B", "c": "C", "d": "D", "e": "E", "i": "INV", "s": "2nd", "r": "R/S", "n": "+/−",
     ]
 
     private func typed(_ press: KeyPress) -> KeyPress.Result {

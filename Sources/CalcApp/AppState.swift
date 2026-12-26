@@ -1,6 +1,7 @@
+import AppKit
 import CalcCore
-import Foundation
 import Observation
+import UniformTypeIdentifiers
 
 enum Panel: String, CaseIterable {
     case cards = "カード", module = "モジュール", printer = "プリンター"
@@ -53,6 +54,9 @@ final class AppState {
             if saved.model == .m58C { calc.restore(saved.memory) }
             cards = saved.cards
         } else {
+            // 読めない保存ファイルは上書きせず、別名で残す。
+            let broken = Self.file.deletingLastPathComponent().appending(path: "state-broken-\(Int(Date.now.timeIntervalSince1970)).json")
+            try? FileManager.default.moveItem(at: Self.file, to: broken)
             calc = Calculator(module: .master)
             cards = Card.samples + (1...3).map { _ in Card() }
         }
@@ -129,6 +133,13 @@ final class AppState {
         refresh()
     }
 
+    /// 表示中の数をクリップボードに入れる。指数表示は 1.5e-07 の形にする。
+    func copyDisplay() {
+        guard calc.isOn, !calc.learning, !calc.running else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(plainNumber(calc.display), forType: .string)
+    }
+
     func cutTape() {
         calc.clearTape()
         refresh()
@@ -161,6 +172,34 @@ final class AppState {
         passing = nil
         save()
         update()
+    }
+
+    /// 選んだカードをファイルに書き出す。
+    func exportSelected() {
+        guard let card = selected else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = card.title.isEmpty ? "カード" : card.title
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try JSONEncoder().encode(card).write(to: url, options: .atomic) } catch { NSAlert(error: error).runModal() }
+    }
+
+    /// 書き出したカードのファイルを取り込み、手持ちに加える。
+    func importCard() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let data = try? Data(contentsOf: url), var card = try? JSONDecoder().decode(Card.self, from: data), card.isValid else {
+            let alert = NSAlert()
+            alert.messageText = "カードとして読み込めないファイルです。"
+            alert.informativeText = url.lastPathComponent
+            alert.runModal()
+            return
+        }
+        card.id = UUID()
+        cards.append(card)
+        selection = card.id
+        save()
     }
 
     func addBlankCard() {
