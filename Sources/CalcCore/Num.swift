@@ -89,7 +89,9 @@ public struct Num: Equatable, Sendable {
         let i = integer
         if i.isZero { return 0 }
         if i.e > 15 { return i.isNegative ? -Int.max : Int.max }
-        return Int(i.double)
+        var v = Int(i.m)
+        for _ in 0..<abs(i.e - 12) { v = i.e < 12 ? v / 10 : v * 10 }
+        return v
     }
 
     /// 有効数字を digits 桁に四捨五入する。
@@ -110,18 +112,21 @@ public struct Num: Equatable, Sendable {
 
     /// 仮数13桁、指数2桁、符号1桁（2: 負の仮数、4: 負の指数）の順に並べる。
     var steps: [UInt8] {
-        let mant = String(format: "%013lld", m < 0 ? -m : m)
         let sign = (m < 0 ? 2 : 0) + (e < 0 ? 4 : 0)
-        let s = Array(mant + String(format: "%02d", abs(e)) + "\(sign)")
-        return stride(from: 0, to: 16, by: 2).map { UInt8(String(s[$0...($0 + 1)]))! }
+        var v = Int(abs(m)) * 1000 + abs(e) * 10 + sign
+        var s = [UInt8](repeating: 0, count: 8)
+        for i in s.indices.reversed() {
+            s[i] = UInt8(v % 100)
+            v /= 100
+        }
+        return s
     }
 
     init(steps: ArraySlice<UInt8>) {
-        let s = steps.map { String(format: "%02d", $0) }.joined()
-        let chars = Array(s)
-        let mant = Int128(String(chars[0..<13]))!
-        let sign = Int(String(chars[15]))!
-        let exp = Int(String(chars[13...14]))!
+        let v = steps.reduce(0) { $0 * 100 + Int($1) }
+        let mant = Int128(v / 1000)
+        let exp = v / 10 % 100
+        let sign = v % 10
         self.init(sign & 2 != 0 ? -mant : mant, unit: (sign & 4 != 0 ? -exp : exp) - 12)
     }
 }

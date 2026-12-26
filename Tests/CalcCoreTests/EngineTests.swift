@@ -210,6 +210,37 @@ struct EngineTests {
         #expect(!calc.learning)
     }
 
+    /// 7段目の呼び出しは戻り番地を覚えず、点滅もしないこと（PP D-2）
+    @Test func seventhSubroutineLevel() {
+        let calc = Calculator()
+        // A が B を、B が C を、と順に呼び、最後の C' が7段目になる。
+        // C' からは B' ではなく、最後に覚えた A' の続きに戻るので、B' の数え上げ（レジスタ 6）だけが飛ばされる。
+        let labels = ["A", "B", "C", "D", "E", "A'", "B'", "C'"]
+        var program = "LRN "
+        for (i, label) in labels.enumerated() {
+            program += "Lbl \(label) " + (i < 7 ? "\(labels[i + 1]) " : "") + "Op 2\(i) INV SBR "
+        }
+        calc.keys(program + "LRN CLR RST A")
+        #expect(!calc.error)
+        #expect((0..<8).map { calc.register($0) } == [1, 1, 1, 1, 1, 1, 0, 1])
+    }
+
+    /// 途中で止めたサブルーチンの戻り番地は、RST を押すまで残ること（PP IV-51）
+    @Test func leftoverReturnAddress() {
+        let calc = Calculator()
+        calc.keys("LRN Lbl A B + 9 = INV SBR Lbl B 5 rs INV SBR Lbl C 7 INV SBR LRN A")
+        #expect(calc.shownText == "5.")
+        #expect(calc.keys("CLR C") == "16.")
+        calc.keys("A RST")
+        #expect(calc.keys("CLR C") == "7.")
+    }
+
+    /// メモリ上の表現が、負の数と負の指数でも元に戻ること
+    @Test(arguments: ["0", "1", "-0.025", "9999999999999e87", "-1e-99"]) func registerFormat(_ text: String) {
+        let n = Num(Double(text)!)
+        #expect(Num(steps: n.steps[...]) == n)
+    }
+
     @Test func restoreRejectsBrokenMemory() {
         let steps = [UInt8](repeating: 1, count: 480)
         for bad in [ConstantMemory(steps: steps, partition: 100), ConstantMemory(steps: steps, partition: -1),

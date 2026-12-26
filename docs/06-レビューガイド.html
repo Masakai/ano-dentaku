@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ano Dentaku レビューガイド</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1614);--ink:light-dark(#2a201c,#f1e9dc);--mut:light-dark(#6a5b53,#b9aa9c);--line:light-dark(#d9d0c8,#4a3d37);--zone:light-dark(#f5f1ed,#261f1c);--key:#33261f;--keyt:#f7efdf;--or:light-dark(#fbdfcf,#5c2f18);--gr:light-dark(#e3e6cf,#3c4227);--red:light-dark(#c9241a,#ff6a5c)}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+header{background:#33261f;color:#f7efdf;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+main{padding:0 max(5vw,16px) 64px}header>*,main>section{max-width:1040px;margin-inline:auto}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:0 auto 12px}header p{margin-block:0 16px}
+.led{display:flex;flex-wrap:wrap;gap:8px 32px;background:#1d0202;border-radius:10px;padding:14px 20px;color:#ff4a36}.led b{font-size:26px;font-variant-numeric:tabular-nums;margin-right:6px}.led span{color:#ffb3a8;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}nav a{color:#f0c46a;padding:6px 0}
+section{padding-top:44px}h2{font-size:26px;line-height:1.35;margin:0 0 8px}h3{font-size:18px;margin:0 0 4px}h3 span{font-weight:400;font-size:14px;color:var(--mut);margin-left:10px}
+p{max-width:44em;margin:0 0 12px}.m,figcaption{color:var(--mut);font-size:14px}a{color:light-dark(#a3400f,#f0a070)}
+code{font:.92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}pre{background:var(--zone);border-radius:8px;padding:14px 16px;overflow-x:auto}
+figure{margin:16px 0 20px}figcaption{max-width:52em;margin-top:8px}.scroll{overflow-x:auto}svg{display:block;width:100%;height:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut)}.scroll table{min-width:640px}.num{white-space:nowrap;font-variant-numeric:tabular-nums}.bar{display:inline-block;height:10px;background:#d9661f;border-radius:2px;margin-right:8px}
+ol.r{padding:0;margin:16px 0;list-style:none;counter-reset:r;display:grid;gap:20px}ol.r li{counter-increment:r;padding-left:48px;position:relative}ol.r li::before{content:counter(r);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:8px;background:#33261f;color:#f7efdf;display:grid;place-items:center;font-weight:700}ol.r p{margin-bottom:4px}
+dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 16px;margin:0}dt{font-weight:700}dd{margin:0}li{margin-bottom:6px}
+text{fill:var(--ink);font-size:13px;text-anchor:middle}.t{font-size:15px;font-weight:700}.h{font-size:14px;font-weight:700}.s{font-size:13px}
+rect.b{fill:var(--bg);stroke:var(--mut)}rect.k{fill:var(--key);stroke:var(--mut)}text.kt{fill:var(--keyt)}rect.o,.oz{fill:var(--or);stroke:var(--mut)}rect.g,.gz{fill:var(--gr);stroke:var(--mut)}.z{fill:var(--zone);stroke:var(--line)}
+.l{fill:none;stroke:var(--mut);stroke-width:1.6}.red{stroke:var(--red);stroke-width:3;marker-end:none}.n{marker-end:none}.d{stroke-dasharray:4 4}#a path{fill:var(--mut)}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:10px}}
+h4{font-size:17px;margin:0 0 6px;line-height:1.5}h4 span{color:var(--mut);margin-right:10px;font-variant-numeric:tabular-nums}
+section section{padding-top:32px}section section h3{font-size:22px}
+article{border-top:1px solid var(--line);padding:20px 0}article ul{margin:0 0 12px;padding-left:20px}
+kbd{font:.92em ui-monospace,Menlo,monospace;background:var(--zone);border-radius:4px;padding:2px 6px;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:10px 0;font-weight:700}.file{margin:8px 0 4px;font-size:14px;color:var(--mut)}
+.code{font:13px/1.6 ui-monospace,Menlo,monospace;margin:0 0 12px;tab-size:4}.code span{counter-increment:n}.code span::before{content:counter(n);display:inline-block;width:3em;margin-right:1em;text-align:right;color:var(--mut);user-select:none}.code i{color:var(--mut);font-style:normal}
+.answer{display:flex;flex-wrap:wrap;gap:4px 20px;margin:4px 0 8px}.answer label{padding:8px 0;cursor:pointer}
+textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;padding:10px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+button{font:inherit;font-weight:700;padding:10px 20px;border:0;border-radius:8px;background:#33261f;color:#f7efdf;cursor:pointer;outline:1px solid var(--mut)}
+:focus-visible{outline:3px solid #d9661f;outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}.steps a{display:grid;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--zone);color:inherit;text-decoration:none}.steps span{font-size:14px;color:var(--mut)}</style>
+</head>
+<body data-version="1.1.2">
+<svg width="0" height="0" style="position:absolute;width:0" aria-hidden="true"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs></svg>
+<header>
+<h1>Ano Dentaku レビューガイド</h1>
+<p>TI-58C / TI-59 と操作互換の電卓エミュレータ（Swift、版 1.1.2）のレビューを、このページだけで進められるようにまとめました。見てほしいコードはページの中に入っています。</p>
+<div class="led"><div><b>17</b><span>件の確認項目</span></div><div><b>555</b><span>行が対象（全体は 2,798行）</span></div><div><b>77</b><span>件の自動テストは実行済み</span></div></div>
+<nav><a href="#start">進め方</a><a href="#review">レビュー</a><a href="#send">結果を送る</a><a href="#key">構造の図解</a><a href="#files">ファイル</a><a href="#words">用語</a></nav>
+</header>
+<main>
+<section id="start"><h2>読む、答える、送るの3つで終わる</h2>
+<ol>
+<li>下の全体像を見てから、確認項目を選びます。1つのまとまりだけでも、1件だけでもかまいません。</li>
+<li>「対象のコードを見る」を開いて読み、判断を選びます。気づいたことはメモ欄に書きます。入力はこのブラウザに残るので、途中で閉じても続きから始められます。</li>
+<li>最後に<a href="#send">結果をコピー</a>して送ります。</li>
+</ol>
+<p>Swift を読まない方は、「アプリで試す」のキーを押して、表示が合うかを確かめるだけでも助かります。</p>
+<figure><div class="scroll"><svg viewBox="0 0 900 400" style="min-width:680px" role="img" aria-label="画面側の CalcApp と計算エンジンの CalcCore の関係図"><rect class="z" x="20" y="20" width="560" height="150" rx="12"/><rect class="z" x="20" y="220" width="560" height="160" rx="12"/><text class="h" style="text-anchor:start" x="36" y="44">CalcApp（画面・SwiftUI）</text><text class="h" style="text-anchor:start" x="36" y="244">CalcCore（計算エンジン・画面に依存しない）</text><rect class="b" x="40" y="70" width="220" height="76" rx="8"/><text class="t bt" x="150.0" y="104.0">各 View</text><text class="s bt" x="150.0" y="123.0">本体、LED、カード、一覧</text><rect class="k" x="340" y="70" width="220" height="76" rx="8"/><text class="t kt" x="450.0" y="104.0">AppState</text><text class="s kt" x="450.0" y="123.0">橋渡し、実行の進行、保存</text><rect class="k" x="340" y="270" width="220" height="86" rx="8"/><text class="t kt" x="450.0" y="309.0">Calculator ＋ Execute</text><text class="s kt" x="450.0" y="328.0">状態、キー処理、命令の実行</text><rect class="b" x="40" y="270" width="100" height="86" rx="8"/><text class="t bt" x="90.0" y="309.0">Module</text><text class="s bt" x="90.0" y="328.0">74本</text><rect class="b" x="160" y="270" width="100" height="86" rx="8"/><text class="t bt" x="210.0" y="309.0">Card</text><text class="s bt" x="210.0" y="328.0">読み書き</text><path class="l " d="M260 96 H336" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="298" y="88">操作</text><path class="l " d="M340 124 H264" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="300" y="142">表示用の値</text><path class="l " d="M420 146 V266" marker-end="url(#a)"/><text class="s" style="text-anchor:end" x="412" y="200">press・run・insert</text><path class="l " d="M480 270 V150" marker-end="url(#a)"/><text class="s" style="text-anchor:start" x="488" y="200">display・tape など</text><path class="l " d="M260 313 H336" marker-end="url(#a)"/><rect class="o" x="680" y="50" width="190" height="56" rx="8"/><text class="t ot" x="775.0" y="74.0">state.json</text><text class="s ot" x="775.0" y="93.0">保存ファイル</text><rect class="o" x="680" y="130" width="190" height="56" rx="8"/><text class="t ot" x="775.0" y="154.0">カードの JSON</text><text class="s ot" x="775.0" y="173.0">書き出し・取り込み</text><path class="l " d="M560 90 H676" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="620" y="82">保存・復元</text><path class="l " d="M560 130 L676 152" marker-end="url(#a)"/><rect class="g" x="680" y="262" width="190" height="100" rx="8"/><text class="t gt" x="775.0" y="308.0">テスト 77件</text><text class="s gt" x="775.0" y="327.0">エンジン61、画面側16</text><path class="l " d="M680 312 H584" marker-end="url(#a)"/></svg></div><figcaption>画面は CalcCore を呼ぶだけで、計算の規則を持たない。外部から入るデータは橙の2つのファイルだけで、どちらも AppState を通る。</figcaption></figure></section>
+
+<section id="review"><h2>レビューする</h2>
+<div class="steps"><a href="#s1"><b>1. 数の扱い</b><span>確認 3件、コード 62行</span><span class="done" data-step="1"></span></a><a href="#s2"><b>2. キー入力と状態</b><span>確認 3件、コード 160行</span><span class="done" data-step="2"></span></a><a href="#s3"><b>3. 命令の実行</b><span>確認 7件、コード 198行</span><span class="done" data-step="3"></span></a><a href="#s4"><b>4. 保存とカード</b><span>確認 4件、コード 135行</span><span class="done" data-step="4"></span></a></div>
+<section id="s1"><h3>1. 数の扱い</h3><p>13桁の10進数で計算し、10桁で表示するところまでを見ます。</p><article id="c1-1" data-title="13桁に切り捨てているか">
+<h4><span>1-1</span>13桁に切り捨てているか</h4>
+<p>四捨五入ではなく切り捨てるのが実機の仕様です。1÷3×3 は表示では 1 ですが、中身は 0.9999999999999 なので、1 を引くと差が残ります。割り算は、分子を14桁ずらしてから整数で割っています。その桁数で13桁に足りるかも見てください。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="1 ÷ 3 × 3 =" data-shows="1.">1 ÷ 3 × 3 =</kbd> → <b>1.</b></li><li><kbd data-keys="1 ÷ 3 × 3 − 1 =" data-shows="-1.-13">1 ÷ 3 × 3 − 1 =</kbd> → <b>-1.-13</b></li></ul>
+<details><summary>対象のコードを見る（25行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Num.swift">Num.swift</a> 25〜34行</p><pre class="code" data-file="CalcCore/Num" data-first="25" style="counter-reset:n 24"><span>    <i>/// 任意桁の整数 v × 10^unit を13桁に正規化する。はみ出した桁は切り捨てる。</i></span>
+<span>    init(_ v: Int128, unit: Int) {</span>
+<span>        guard v != 0 else { self = .zero; return }</span>
+<span>        var a = v &lt; 0 ? -v : v</span>
+<span>        var u = unit</span>
+<span>        while a &gt;= Num.high { a /= 10; u += 1 }</span>
+<span>        while a &lt; Num.low { a *= 10; u -= 1 }</span>
+<span>        m = Int64(v &lt; 0 ? -a : a)</span>
+<span>        e = u + 12</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Num.swift">Num.swift</a> 52〜61行</p><pre class="code" data-file="CalcCore/Num" data-first="52" style="counter-reset:n 51"><span>    public static func + (a: Num, b: Num) -&gt; Num {</span>
+<span>        if a.isZero { return b }</span>
+<span>        if b.isZero { return a }</span>
+<span>        let (hi, lo) = a.e &gt;= b.e ? (a, b) : (b, a)</span>
+<span>        let shift = hi.e - lo.e</span>
+<span>        if shift &gt; 20 { return hi }</span>
+<span>        var v = Int128(hi.m)</span>
+<span>        for _ in 0..&lt;shift { v *= 10 }</span>
+<span>        return Num(v + Int128(lo.m), unit: lo.e - 12)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Num.swift">Num.swift</a> 65〜67行</p><pre class="code" data-file="CalcCore/Num" data-first="65" style="counter-reset:n 64"><span>    public static func * (a: Num, b: Num) -&gt; Num {</span>
+<span>        Num(Int128(a.m) * Int128(b.m), unit: a.e + b.e - 24)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Num.swift">Num.swift</a> 69〜72行</p><pre class="code" data-file="CalcCore/Num" data-first="69" style="counter-reset:n 68"><span>    <i>/// 除数が 0 でないことは呼び出し側で確かめる。</i></span>
+<span>    public static func / (a: Num, b: Num) -&gt; Num {</span>
+<span>        Num(Int128(a.m) * 100_000_000_000_000 / Int128(b.m), unit: a.e - b.e - 14)</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r1-1" value="問題なし"> 問題なし</label><label><input type="radio" name="r1-1" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r1-1" value="判断できない"> 判断できない</label></div>
+<textarea id="t1-1" rows="2" aria-label="1-1 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c1-2" data-title="レジスタに入れた数が、同じ値で戻るか">
+<h4><span>1-2</span>レジスタに入れた数が、同じ値で戻るか</h4>
+<p>1レジスタは8バイトで、仮数13桁、指数2桁、符号1桁を詰めます（<a href="#memory">メモリの図</a>）。プログラムを書いた場所をレジスタとして読むこともできるので、どんな並びの8バイトでも異常終了してはいけません。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys=". 0 2 5 +/− STO 0 1 CLR RCL 0 1" data-shows="-0.025">. 0 2 5 +/− STO 0 1 CLR RCL 0 1</kbd> → <b>-0.025</b></li></ul>
+<details><summary>対象のコードを見る（17行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Num.swift">Num.swift</a> 113〜123行</p><pre class="code" data-file="CalcCore/Num" data-first="113" style="counter-reset:n 112"><span>    <i>/// 仮数13桁、指数2桁、符号1桁（2: 負の仮数、4: 負の指数）の順に並べる。</i></span>
+<span>    var steps: [UInt8] {</span>
+<span>        let sign = (m &lt; 0 ? 2 : 0) + (e &lt; 0 ? 4 : 0)</span>
+<span>        var v = Int(abs(m)) * 1000 + abs(e) * 10 + sign</span>
+<span>        var s = [UInt8](repeating: 0, count: 8)</span>
+<span>        for i in s.indices.reversed() {</span>
+<span>            s[i] = UInt8(v % 100)</span>
+<span>            v /= 100</span>
+<span>        }</span>
+<span>        return s</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Num.swift">Num.swift</a> 125〜131行</p><pre class="code" data-file="CalcCore/Num" data-first="125" style="counter-reset:n 124"><span>    init(steps: ArraySlice&lt;UInt8&gt;) {</span>
+<span>        let v = steps.reduce(0) { $0 * 100 + Int($1) }</span>
+<span>        let mant = Int128(v / 1000)</span>
+<span>        let exp = v / 10 % 100</span>
+<span>        let sign = v % 10</span>
+<span>        self.init(sign &amp; 2 != 0 ? -mant : mant, unit: (sign &amp; 4 != 0 ? -exp : exp) - 12)</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r1-2" value="問題なし"> 問題なし</label><label><input type="radio" name="r1-2" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r1-2" value="判断できない"> 判断できない</label></div>
+<textarea id="t1-2" rows="2" aria-label="1-2 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c1-3" data-title="表示の桁数と丸めが正しいか">
+<h4><span>1-3</span>表示の桁数と丸めが正しいか</h4>
+<p>計算の中身は切り捨て、表示は四捨五入です。丸めで桁が増える数（9.99… が 10 になる場合）と、指数表示に切り替わる境目を見てください。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="2 ÷ 3 =" data-shows=".6666666667">2 ÷ 3 =</kbd> → <b>.6666666667</b></li><li><kbd data-keys="2 ÷ 3 = 2nd Fix 5" data-shows="0.66667">2 ÷ 3 = 2nd Fix 5</kbd> → <b>0.66667</b></li><li><kbd data-keys="9 . 9 9 9 2nd Fix 2" data-shows="10.00">9 . 9 9 9 2nd Fix 2</kbd> → <b>10.00</b></li></ul>
+<details><summary>対象のコードを見る（20行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/DisplayFormat.swift">DisplayFormat.swift</a> 12〜21行</p><pre class="code" data-file="CalcCore/DisplayFormat" data-first="12" style="counter-reset:n 11"><span>    <i>/// 表示用の文字列。指数表示では末尾3文字が指数部（符号または空白と2桁）になる。</i></span>
+<span>    public func string(_ x: Num) -&gt; String {</span>
+<span>        if sci || eng || needsExponent(x) { return exponentString(x) }</span>
+<span>        <i>// 整数部の桁数。1未満は小数10桁まで使える。</i></span>
+<span>        let intDigits = max(x.e + 1, 0)</span>
+<span>        let places = min(fix ?? 10, 10 - (x.isZero ? 1 : intDigits))</span>
+<span>        let r = x.rounded(digits: x.e + 1 + places)</span>
+<span>        if r.e &gt;= 10 { return exponentString(x) }</span>
+<span>        return fixed(r, places: places, keepZeros: fix != nil)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/DisplayFormat.swift">DisplayFormat.swift</a> 23〜31行</p><pre class="code" data-file="CalcCore/DisplayFormat" data-first="23" style="counter-reset:n 22"><span>    <i>/// 表示されている値。EE や D.MS は、この丸めた値を使う。</i></span>
+<span>    public func shown(_ x: Num) -&gt; Num {</span>
+<span>        if sci || eng || needsExponent(x) {</span>
+<span>            let shift = eng ? ((x.e % 3) + 3) % 3 : 0</span>
+<span>            return x.rounded(digits: min((fix ?? 7) + 1 + shift, 8))</span>
+<span>        }</span>
+<span>        let places = min(fix ?? 10, 10 - (x.isZero ? 1 : max(x.e + 1, 0)))</span>
+<span>        return x.rounded(digits: x.e + 1 + places)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/DisplayFormat.swift">DisplayFormat.swift</a> 33〜36行</p><pre class="code" data-file="CalcCore/DisplayFormat" data-first="33" style="counter-reset:n 32"><span>    private func needsExponent(_ x: Num) -&gt; Bool {</span>
+<span>        if x.isZero { return false }</span>
+<span>        return x.e &gt;= 10 || x.magnitude &lt; Num(5) * Num(1e-11)</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r1-3" value="問題なし"> 問題なし</label><label><input type="radio" name="r1-3" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r1-3" value="判断できない"> 判断できない</label></div>
+<textarea id="t1-3" rows="2" aria-label="1-3 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article></section><section id="s2"><h3>2. キー入力と状態</h3><p>押したキーが、今の状態に応じて正しく振り分けられるかを見ます。</p><article id="c2-1" data-title="状態の移り変わりに抜けがないか">
+<h4><span>2-1</span>状態の移り変わりに抜けがないか</h4>
+<p><a href="#state">状態の図</a>と見比べてください。実行中に受け付けるのは R/S と RST だけ、カード待ちでは R/S だけです。1.1.1 までは状態を別々の変数で持っていて、実行中と書き込み中が重なる不具合がありました。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="LRN 5 R/S LRN RST R/S" data-shows="5.">LRN 5 R/S LRN RST R/S</kbd> → <b>5.</b></li></ul>
+<details><summary>対象のコードを見る（62行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 57〜67行</p><pre class="code" data-file="CalcCore/Calculator" data-first="57" style="counter-reset:n 56"><span>    <i>/// 計算機の状態。1つの値で持ち、実行中かつ書き込み中のような重なりが起きないようにする。</i></span>
+<span>    enum Mode: Equatable {</span>
+<span>        case off</span>
+<span>        <i>/// キー入力を待つ</i></span>
+<span>        case ready</span>
+<span>        <i>/// LRN でプログラムを書き込む</i></span>
+<span>        case learning</span>
+<span>        case running</span>
+<span>        <i>/// カードが差し込まれるのを待つ。resumes なら、差し込んだ後にプログラムを続ける。</i></span>
+<span>        case waitingForCard(writing: Bool, resumes: Bool)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 212〜232行</p><pre class="code" data-file="CalcCore/Calculator" data-first="212" style="counter-reset:n 211"><span>    public func press(_ key: Key) {</span>
+<span>        guard isOn else { return }</span>
+<span>        if running {</span>
+<span>            if key.code == 91 || key.code == 81 { stop() }</span>
+<span>            if key.code == 81 { resetPointer() }</span>
+<span>            return</span>
+<span>        }</span>
+<span>        if waitingForCard {</span>
+<span>            if key.code == 91 { mode = .ready }</span>
+<span>            return</span>
+<span>        }</span>
+<span>        if key.label == &quot;2nd&quot; { second.toggle(); return }</span>
+<span>        <i>// INV は 2nd の前後どちらで押してもよい。</i></span>
+<span>        if key.label == &quot;INV&quot; {</span>
+<span>            if learning || !operands.isEmpty { second = false; handle(22) } else { inverse.toggle() }</span>
+<span>            return</span>
+<span>        }</span>
+<span>        let code = second &amp;&amp; !key.label2.isEmpty ? key.code2 : key.code</span>
+<span>        second = false</span>
+<span>        handle(code)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 414〜417行</p><pre class="code" data-file="CalcCore/Calculator" data-first="414" style="counter-reset:n 413"><span>    <i>/// プログラムを止める。カード待ちに移った後なら何もしない。</i></span>
+<span>    func stop() {</span>
+<span>        if running { mode = .ready }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 361〜394行</p><pre class="code" data-file="CalcCore/Calculator" data-first="361" style="counter-reset:n 360"><span>    private func keyboard(_ code: Int) {</span>
+<span>        switch code {</span>
+<span>        case 31:</span>
+<span>            if program != 0 { resetPointer(clearFlags: false) }</span>
+<span>            guard !protected, programSteps &gt; 0 else { error = true; return }</span>
+<span>            finishEntry()</span>
+<span>            pc = min(pc, programSteps - 1)</span>
+<span>            mode = .learning</span>
+<span>            inverse = false</span>
+<span>        case 41:</span>
+<span>            <i>// 実機と違い、オペランドを含めた1命令を1回で実行する。</i></span>
+<span>            guard !protected, program == 0 else { return }</span>
+<span>            mode = .running</span>
+<span>            step()</span>
+<span>            stop()</span>
+<span>            <i>// カード待ちに入っても、差し込んだ後に続きを実行しない。</i></span>
+<span>            if waitingForCard { mode = .waitingForCard(writing: waitingToWrite, resumes: false) }</span>
+<span>        case 51, 46, 56, 40, 66: break</span>
+<span>        case 91:</span>
+<span>            finishEntry()</span>
+<span>            mode = .running</span>
+<span>        case 81: resetPointer()</span>
+<span>        case 29:</span>
+<span>            for i in 0..&lt;programSteps { memory[i] = 0 }</span>
+<span>            t = .zero</span>
+<span>            protected = false</span>
+<span>            resetPointer()</span>
+<span>        case 71 where inverse: inverse = false</span>
+<span>        default:</span>
+<span>            codes = [code]</span>
+<span>            operands = operandList(code)</span>
+<span>            if operands.isEmpty { perform() }</span>
+<span>        }</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r2-1" value="問題なし"> 問題なし</label><label><input type="radio" name="r2-1" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r2-1" value="判断できない"> 判断できない</label></div>
+<textarea id="t2-1" rows="2" aria-label="2-1 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c2-2" data-title="命令に続く番号や番地を、途中でやめても崩れないか">
+<h4><span>2-2</span>命令に続く番号や番地を、途中でやめても崩れないか</h4>
+<p>STO 7 + のように1桁で別のキーを押すと、番号は 07 で確定し、続けて + が働きます。番号を1つも押さずに別のキーを押したときと、確定した瞬間にプログラムが動き出すとき（SBR 0 の後の打鍵）が間違えやすい箇所です。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="5 STO 7 + 1 = SUM 7 RCL 0 7" data-shows="11.">5 STO 7 + 1 = SUM 7 RCL 0 7</kbd> → <b>11.</b></li><li><kbd data-keys="STO +" data-shows="0.!">STO +</kbd> → <b>0.</b>（点滅）</li></ul>
+<details><summary>対象のコードを見る（73行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 234〜246行</p><pre class="code" data-file="CalcCore/Calculator" data-first="234" style="counter-reset:n 233"><span>    <i>/// 命令に続くオペランドの並び</i></span>
+<span>    private func operandList(_ code: Int) -&gt; [Operand] {</span>
+<span>        switch code {</span>
+<span>        case 42, 43, 44, 48, 49, 36, 69: [.register]</span>
+<span>        case 82: [.registerOnly]</span>
+<span>        case 61, 71, 67, 77: [.address]</span>
+<span>        case 97, 87: [.digit, .address]</span>
+<span>        case 86: [.digit]</span>
+<span>        case 58: inverse ? [] : [.digit]</span>
+<span>        case 76: [.label]</span>
+<span>        default: []</span>
+<span>        }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 275〜326行</p><pre class="code" data-file="CalcCore/Calculator" data-first="275" style="counter-reset:n 274"><span>    private func feed(_ code: Int) {</span>
+<span>        let isDigit = code &lt; 10</span>
+<span>        switch operands[0] {</span>
+<span>        case .register, .registerOnly:</span>
+<span>            if isDigit {</span>
+<span>                digits += &quot;\(code)&quot;</span>
+<span>                if digits.count == 2 { emit(Int(digits)!); finishOperand() }</span>
+<span>                return</span>
+<span>            }</span>
+<span>            if code == 40, digits.isEmpty, operands[0] == .register {</span>
+<span>                let last = learning ? Int(memory[pc - 1]) : codes[codes.count - 1]</span>
+<span>                replaceLast(Self.merged[last]!)</span>
+<span>                operands[0] = .registerOnly</span>
+<span>                return</span>
+<span>            }</span>
+<span>        case .digit:</span>
+<span>            if isDigit { emit(code); finishOperand(); return }</span>
+<span>            if code == 40 { emit(40); operands[0] = .registerOnly; return }</span>
+<span>        case .address:</span>
+<span>            if isDigit {</span>
+<span>                digits += &quot;\(code)&quot;</span>
+<span>                if digits.count == 3 { emitAddress() }</span>
+<span>                return</span>
+<span>            }</span>
+<span>            if digits.isEmpty {</span>
+<span>                if code == 40 {</span>
+<span>                    let last = learning ? Int(memory[pc - 1]) : codes[codes.count - 1]</span>
+<span>                    if last == 61 { replaceLast(83) } else { emit(40) }</span>
+<span>                    operands[0] = .registerOnly</span>
+<span>                    return</span>
+<span>                }</span>
+<span>                if !Self.notLabel.contains(code) { emit(code); finishOperand(); return }</span>
+<span>            }</span>
+<span>        case .label:</span>
+<span>            if !isDigit, !Self.notLabel.contains(code) { emit(code); finishOperand(); return }</span>
+<span>        }</span>
+<span>        <i>// 数字以外のキーで短縮アドレスが確定する。番地が無ければ入力を取り消して点滅させる。</i></span>
+<span>        if digits.isEmpty {</span>
+<span>            operands = []</span>
+<span>            codes = []</span>
+<span>            inverse = false</span>
+<span>            if !learning { error = true }</span>
+<span>        } else if operands[0] == .address {</span>
+<span>            emitAddress()</span>
+<span>        } else {</span>
+<span>            emit(Int(digits)!)</span>
+<span>            finishOperand()</span>
+<span>        }</span>
+<span>        <i>// SBR の短縮アドレスでプログラムが動き出したら、確定に使ったキーは実行中の打鍵として捨てる。</i></span>
+<span>        if running { return }</span>
+<span>        if code == 22, !learning, operands.isEmpty { inverse.toggle() } else { handle(code) }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 328〜333行</p><pre class="code" data-file="CalcCore/Calculator" data-first="328" style="counter-reset:n 327"><span>    private func emitAddress() {</span>
+<span>        let n = Int(digits)!</span>
+<span>        emit(n / 100)</span>
+<span>        emit(n % 100)</span>
+<span>        finishOperand()</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 269〜273行</p><pre class="code" data-file="CalcCore/Calculator" data-first="269" style="counter-reset:n 268"><span>    private func finishOperand() {</span>
+<span>        digits = &quot;&quot;</span>
+<span>        if !operands.isEmpty { operands.removeFirst() }</span>
+<span>        if operands.isEmpty, !codes.isEmpty { perform() }</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r2-2" value="問題なし"> 問題なし</label><label><input type="radio" name="r2-2" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r2-2" value="判断できない"> 判断できない</label></div>
+<textarea id="t2-2" rows="2" aria-label="2-2 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c2-3" data-title="LRN の編集が、データの領域に踏み込まないか">
+<h4><span>2-3</span>LRN の編集が、データの領域に踏み込まないか</h4>
+<p>Ins と Del はプログラムの領域だけを動かします。以前は境界の隣のレジスタを壊していました。領域の最後の番地と、全域をプログラムにした場合を見てください。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="4 2 STO 5 9 LRN 2nd Ins LRN RCL 5 9" data-shows="42.">4 2 STO 5 9 LRN 2nd Ins LRN RCL 5 9</kbd> → <b>42.</b></li></ul>
+<details><summary>対象のコードを見る（25行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 337〜357行</p><pre class="code" data-file="CalcCore/Calculator" data-first="337" style="counter-reset:n 336"><span>    private func learn(_ code: Int) {</span>
+<span>        switch code {</span>
+<span>        case 31: mode = .ready</span>
+<span>        case 41: pc = min(pc + 1, programSteps - 1)</span>
+<span>        case 51: pc = max(pc - 1, 0)</span>
+<span>        case 46:</span>
+<span>            <i>// プログラムの最後のステップを捨ててから挿入し、データレジスタを動かさない。</i></span>
+<span>            memory.remove(at: programSteps - 1)</span>
+<span>            memory.insert(0, at: pc)</span>
+<span>        case 56:</span>
+<span>            memory.insert(0, at: programSteps)</span>
+<span>            memory.remove(at: pc)</span>
+<span>        case 71 where pc &gt; 0 &amp;&amp; inverse:</span>
+<span>            <i>// INV SBR は1ステップにまとまる。</i></span>
+<span>            replaceLast(92)</span>
+<span>        default:</span>
+<span>            operands = operandList(code)</span>
+<span>            emit(code)</span>
+<span>        }</span>
+<span>        inverse = code == 22</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 257〜263行</p><pre class="code" data-file="CalcCore/Calculator" data-first="257" style="counter-reset:n 256"><span>    private func emit(_ code: Int) {</span>
+<span>        guard learning else { codes.append(code); return }</span>
+<span>        memory[pc] = UInt8(code)</span>
+<span>        pc += 1</span>
+<span>        <i>// 最後の番地まで埋まると自動で計算モードに戻る。</i></span>
+<span>        if pc &gt;= programSteps { mode = .ready; pc = 0; operands = []; digits = &quot;&quot; }</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r2-3" value="問題なし"> 問題なし</label><label><input type="radio" name="r2-3" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r2-3" value="判断できない"> 判断できない</label></div>
+<textarea id="t2-3" rows="2" aria-label="2-3 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article></section><section id="s3"><h3>3. 命令の実行</h3><p>電卓としての正しさを決める部分です。手操作とプログラムの両方がここを通ります。</p><article id="c3-1" data-title="演算の優先順位とかっこが正しいか">
+<h4><span>3-1</span>演算の優先順位とかっこが正しいか</h4>
+<p>yˣ、×÷、+− の順に優先します。保留は8個、かっこは9段までです（<a href="#aos">積み方の例</a>）。演算子を続けて押したときの扱いは、資料で確かめられていません。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="2 + 3 × 4 =" data-shows="14.">2 + 3 × 4 =</kbd> → <b>14.</b></li><li><kbd data-keys="4 × ( 5 + 9 ) ÷ ( 7 − 4 ) yˣ ( 2 + 3 ) =" data-shows=".2304526749">4 × ( 5 + 9 ) ÷ ( 7 − 4 ) yˣ ( 2 + 3 ) =</kbd> → <b>.2304526749</b></li></ul>
+<details><summary>対象のコードを見る（42行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 224〜230行</p><pre class="code" data-file="CalcCore/Execute" data-first="224" style="counter-reset:n 223"><span>    private func priority(_ op: Int) -&gt; Int {</span>
+<span>        switch op {</span>
+<span>        case 45, -45: 3</span>
+<span>        case 65, 55: 2</span>
+<span>        default: 1</span>
+<span>        }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 232〜239行</p><pre class="code" data-file="CalcCore/Execute" data-first="232" style="counter-reset:n 231"><span>    private func binary(_ op: Int, dangling: Bool) {</span>
+<span>        dropDangling(dangling)</span>
+<span>        collapse(priority(op))</span>
+<span>        guard operators.count &lt; 8 else { error = true; return }</span>
+<span>        hir[operators.count] = x</span>
+<span>        operators.append(op)</span>
+<span>        afterOperator = true</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 241〜246行</p><pre class="code" data-file="CalcCore/Execute" data-first="241" style="counter-reset:n 240"><span>    <i>/// 演算子が続いた場合は点滅させ、先に押した演算子を捨てる。</i></span>
+<span>    private func dropDangling(_ dangling: Bool) {</span>
+<span>        guard dangling, !operators.isEmpty else { return }</span>
+<span>        error = true</span>
+<span>        operators.removeLast()</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 248〜262行</p><pre class="code" data-file="CalcCore/Execute" data-first="248" style="counter-reset:n 247"><span>    <i>/// 開きかっこより内側にある、優先順位が level 以上の演算を済ませる。</i></span>
+<span>    private func collapse(_ level: Int) {</span>
+<span>        while operators.count &gt; (parens.last ?? 0), priority(operators.last!) &gt;= level {</span>
+<span>            let op = operators.removeLast()</span>
+<span>            let a = hir[operators.count]</span>
+<span>            switch op {</span>
+<span>            case 85: x = check(a + x)</span>
+<span>            case 75: x = check(a - x)</span>
+<span>            case 65: x = check(a * x)</span>
+<span>            case 55: x = divide(a, x)</span>
+<span>            case 45: power(a, x.double)</span>
+<span>            default: x.isZero ? (x = fail(.overflow)) : power(a, 1 / x.double)</span>
+<span>            }</span>
+<span>        }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 264〜271行</p><pre class="code" data-file="CalcCore/Execute" data-first="264" style="counter-reset:n 263"><span>    private func power(_ base: Num, _ exponent: Double) {</span>
+<span>        if base.isZero {</span>
+<span>            x = exponent &lt; 0 ? fail(.overflow) : exponent == 0 ? .one : .zero</span>
+<span>            return</span>
+<span>        }</span>
+<span>        if base.isNegative { error = true }</span>
+<span>        setX(pow(base.magnitude.double, exponent))</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r3-1" value="問題なし"> 問題なし</label><label><input type="radio" name="r3-1" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r3-1" value="判断できない"> 判断できない</label></div>
+<textarea id="t3-1" rows="2" aria-label="3-1 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c3-2" data-title="範囲を超えた結果で、点滅と上限の値が出るか">
+<h4><span>3-2</span>範囲を超えた結果で、点滅と上限の値が出るか</h4>
+<p>指数が 99 を超えると 9.9999999 99、−99 を下回ると 1. −99 を出して点滅します。負の数で符号が保たれるかも見てください。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="5 ÷ 0 =" data-shows="9.9999999 99!">5 ÷ 0 =</kbd> → <b>9.9999999 99</b>（点滅）</li><li><kbd data-keys="9 EE 9 9 × 1 0 =" data-shows="9.9999999 99!">9 EE 9 9 × 1 0 =</kbd> → <b>9.9999999 99</b>（点滅）</li><li><kbd data-keys="1 EE 9 9 +/− ÷ 1 0 =" data-shows="1.-99!">1 EE 9 9 +/− ÷ 1 0 =</kbd> → <b>1.-99</b>（点滅）</li></ul>
+<details><summary>対象のコードを見る（13行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 136〜141行</p><pre class="code" data-file="CalcCore/Execute" data-first="136" style="counter-reset:n 135"><span>    func check(_ v: Num) -&gt; Num {</span>
+<span>        if v.inRange { return v }</span>
+<span>        error = true</span>
+<span>        let limit = v.e &gt; 0 ? Num.overflow : Num.underflow</span>
+<span>        return v.isNegative ? -limit : limit</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 148〜151行</p><pre class="code" data-file="CalcCore/Execute" data-first="148" style="counter-reset:n 147"><span>    private func divide(_ a: Num, _ b: Num) -&gt; Num {</span>
+<span>        if b.isZero { return fail(a.isNegative ? -.overflow : .overflow) }</span>
+<span>        return check(a / b)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 153〜156行</p><pre class="code" data-file="CalcCore/Execute" data-first="153" style="counter-reset:n 152"><span>    <i>/// Double の計算結果を取り込む。exact は 0 が正しい結果でありうる関数に付ける。</i></span>
+<span>    private func setX(_ d: Double, exact: Bool = false) {</span>
+<span>        if d == 0, !exact { x = fail(.underflow) } else { x = d.isFinite ? check(Num(d)) : fail(.overflow) }</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r3-2" value="問題なし"> 問題なし</label><label><input type="radio" name="r3-2" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r3-2" value="判断できない"> 判断できない</label></div>
+<textarea id="t3-2" rows="2" aria-label="3-2 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c3-3" data-title="三角関数の角度と象限が正しいか">
+<h4><span>3-3</span>三角関数の角度と象限が正しいか</h4>
+<p>度とグラードでは、直角の倍数で誤差が出ないように象限に分けて計算します。負の角度と360度を超える角度で、4つの場合分けが合っているかを見てください。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="9 0 2nd sin" data-shows="1.">9 0 2nd sin</kbd> → <b>1.</b></li><li><kbd data-keys="9 0 2nd cos" data-shows="0.">9 0 2nd cos</kbd> → <b>0.</b></li><li><kbd data-keys="4 5 2nd tan" data-shows="1.">4 5 2nd tan</kbd> → <b>1.</b></li><li><kbd data-keys="3 0 +/− 2nd sin" data-shows="-0.5">3 0 +/− 2nd sin</kbd> → <b>-0.5</b></li></ul>
+<details><summary>対象のコードを見る（24行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 292〜305行</p><pre class="code" data-file="CalcCore/Execute" data-first="292" style="counter-reset:n 291"><span>    <i>/// 度とグラードでは直角の倍数で誤差が出ないように、象限に分けて計算する。</i></span>
+<span>    private func sine(_ v: Num) -&gt; Double {</span>
+<span>        if angle == .rad { return sin(v.double) }</span>
+<span>        let quarter = fullCircle / 4</span>
+<span>        let r = v.double.truncatingRemainder(dividingBy: fullCircle)</span>
+<span>        let q = (r / quarter).rounded()</span>
+<span>        let rest = toRadians(r - q * quarter)</span>
+<span>        switch (Int(q) % 4 + 4) % 4 {</span>
+<span>        case 0: return sin(rest)</span>
+<span>        case 1: return cos(rest)</span>
+<span>        case 2: return -sin(rest)</span>
+<span>        default: return -cos(rest)</span>
+<span>        }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 307〜309行</p><pre class="code" data-file="CalcCore/Execute" data-first="307" style="counter-reset:n 306"><span>    private func cosine(_ v: Num) -&gt; Double {</span>
+<span>        angle == .rad ? cos(v.double) : sine(v + Num(Int(fullCircle / 4)))</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 311〜314行</p><pre class="code" data-file="CalcCore/Execute" data-first="311" style="counter-reset:n 310"><span>    private func tangent() {</span>
+<span>        let c = cosine(x)</span>
+<span>        if c == 0 { x = fail(.overflow) } else { setX(sine(x) / c, exact: true) }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 316〜319行</p><pre class="code" data-file="CalcCore/Execute" data-first="316" style="counter-reset:n 315"><span>    private func arc(_ f: (Double) -&gt; Double) {</span>
+<span>        guard abs(x.double) &lt;= 1 else { error = true; return }</span>
+<span>        setX(fromRadians(f(x.double)), exact: true)</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r3-3" value="問題なし"> 問題なし</label><label><input type="radio" name="r3-3" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r3-3" value="判断できない"> 判断できない</label></div>
+<textarea id="t3-3" rows="2" aria-label="3-3 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c3-4" data-title="間接指定と範囲外のレジスタ">
+<h4><span>3-4</span>間接指定と範囲外のレジスタ</h4>
+<p>Ind を付けると、レジスタの中身を番号として使います。範囲外の番号、負の数、小数、とても大きな数で、メモリの外を読まないことを確かめてください。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="7 STO 0 4 4 STO 0 9 RCL 2nd Ind 0 9" data-shows="7.">7 STO 0 4 4 STO 0 9 RCL 2nd Ind 0 9</kbd> → <b>7.</b></li><li><kbd data-keys="STO 6 0" data-shows="0.!">STO 6 0</kbd> → <b>0.</b>（点滅）</li></ul>
+<details><summary>対象のコードを見る（23行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 353〜359行</p><pre class="code" data-file="CalcCore/Execute" data-first="353" style="counter-reset:n 352"><span>    <i>/// 直接または間接でレジスタ番号を読み、範囲内なら処理する。</i></span>
+<span>    private func withRegister(_ isIndirect: Bool, _ body: (Int) -&gt; Void) {</span>
+<span>        guard let n = isIndirect ? indirect() : next() else { error = true; return }</span>
+<span>        if n &lt; registerCount { body(n); return }</span>
+<span>        error = true</span>
+<span>        if isIndirect { stop() }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 361〜366行</p><pre class="code" data-file="CalcCore/Execute" data-first="361" style="counter-reset:n 360"><span>    <i>/// 次のステップが示すレジスタの整数部。負なら 0 とする。</i></span>
+<span>    private func indirect() -&gt; Int? {</span>
+<span>        guard let r = next() else { return nil }</span>
+<span>        guard r &lt; registerCount else { error = true; stop(); return nil }</span>
+<span>        return max(readRegister(r).int, 0)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 368〜371行</p><pre class="code" data-file="CalcCore/Execute" data-first="368" style="counter-reset:n 367"><span>    private func readDigit() -&gt; Int? {</span>
+<span>        guard let n = next() else { return nil }</span>
+<span>        return n == 40 ? indirect() : n</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Num.swift">Num.swift</a> 87〜95行</p><pre class="code" data-file="CalcCore/Num" data-first="87" style="counter-reset:n 86"><span>    <i>/// 整数部。番地や個数として使う範囲だけを扱い、大きすぎる値は Int.max にする。</i></span>
+<span>    public var int: Int {</span>
+<span>        let i = integer</span>
+<span>        if i.isZero { return 0 }</span>
+<span>        if i.e &gt; 15 { return i.isNegative ? -Int.max : Int.max }</span>
+<span>        var v = Int(i.m)</span>
+<span>        for _ in 0..&lt;abs(i.e - 12) { v = i.e &lt; 12 ? v / 10 : v * 10 }</span>
+<span>        return v</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r3-4" value="問題なし"> 問題なし</label><label><input type="radio" name="r3-4" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r3-4" value="判断できない"> 判断できない</label></div>
+<textarea id="t3-4" rows="2" aria-label="3-4 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c3-5" data-title="分岐の行き先と、くり返しの回数が正しいか">
+<h4><span>3-5</span>分岐の行き先と、くり返しの回数が正しいか</h4>
+<p>飛び先のラベルは番地 000 から探し、最初に見つけたものを使います（PP D-1）。Dsz はレジスタを1減らし、0 でなければ飛びます。命令に続く番号がたまたま 76 だとラベルの始まりとみなしますが、実機でも同じかは未確認です。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="LRN 2nd Lbl A STO 0 0 0 2nd Lbl B + 1 = 2nd Dsz 0 B R/S LRN 5 A" data-shows="5.">LRN 2nd Lbl A STO 0 0 0 2nd Lbl B + 1 = 2nd Dsz 0 B R/S LRN 5 A</kbd> → <b>5.</b></li></ul>
+<details><summary>対象のコードを見る（32行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 388〜393行</p><pre class="code" data-file="CalcCore/Execute" data-first="388" style="counter-reset:n 387"><span>    private func readAddress() -&gt; Address? {</span>
+<span>        guard let c = next() else { return nil }</span>
+<span>        if c == 40 { return indirect().map { .absolute($0) } ?? Address.none }</span>
+<span>        if c &lt; 10 { return next().map { .absolute(c * 100 + $0) } }</span>
+<span>        return .label(c)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 403〜417行</p><pre class="code" data-file="CalcCore/Execute" data-first="403" style="counter-reset:n 402"><span>    <i>/// 行き先を探す。無ければ点滅して止まる。</i></span>
+<span>    private func resolve(_ a: Address, in p: Int) -&gt; Position? {</span>
+<span>        let list = codeList(p)</span>
+<span>        switch a {</span>
+<span>        case .absolute(let n) where n &lt; list.count: return Position(program: p, step: n)</span>
+<span>        case .label(let c):</span>
+<span>            for i in list.indices.dropLast() where list[i] == 76 &amp;&amp; list[i + 1] == c {</span>
+<span>                return Position(program: p, step: i + 2)</span>
+<span>            }</span>
+<span>        default: break</span>
+<span>        }</span>
+<span>        error = true</span>
+<span>        stop()</span>
+<span>        return nil</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 395〜397行</p><pre class="code" data-file="CalcCore/Execute" data-first="395" style="counter-reset:n 394"><span>    private func branch(_ taken: Bool) {</span>
+<span>        if let a = readAddress(), taken { jump(a) }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 445〜454行</p><pre class="code" data-file="CalcCore/Execute" data-first="445" style="counter-reset:n 444"><span>    private func decrement(_ inv: Bool) {</span>
+<span>        guard let n = readDigit() else { return }</span>
+<span>        guard n &lt; registerCount else { error = true; _ = readAddress(); return }</span>
+<span>        let v = readRegister(n)</span>
+<span>        var r = v.isNegative ? v + .one : v - .one</span>
+<span>        <i>// 大きさを1減らす。0 をまたいだら 0 とみなす。</i></span>
+<span>        if r.isZero || v.isZero || r.isNegative != v.isNegative { r = .zero }</span>
+<span>        writeRegister(n, r)</span>
+<span>        branch(inv == r.isZero)</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r3-5" value="問題なし"> 問題なし</label><label><input type="radio" name="r3-5" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r3-5" value="判断できない"> 判断できない</label></div>
+<textarea id="t3-5" rows="2" aria-label="3-5 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c3-6" data-title="サブルーチンから正しい場所に戻るか">
+<h4><span>3-6</span>サブルーチンから正しい場所に戻るか</h4>
+<p>戻り番地は6段まで覚えます。7段目は覚えず、点滅もしません（PP D-2）。途中で止めたときの戻り番地は、RST か CP を押すまで残ります（PP IV-51）。ライブラリを選び直したときにも消していますが、これは資料で確かめられていません。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="LRN 2nd Lbl A B + 9 = INV SBR 2nd Lbl B 5 INV SBR LRN A" data-shows="14.">LRN 2nd Lbl A B + 9 = INV SBR 2nd Lbl B 5 INV SBR LRN A</kbd> → <b>14.</b></li></ul>
+<details><summary>対象のコードを見る（24行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 424〜437行</p><pre class="code" data-file="CalcCore/Execute" data-first="424" style="counter-reset:n 423"><span>    private func call(_ a: Address) {</span>
+<span>        let target = pendingProgram ?? program</span>
+<span>        pendingProgram = nil</span>
+<span>        guard let to = resolve(a, in: target) else { return }</span>
+<span>        if running {</span>
+<span>            <i>// 戻り番地は6段まで。7段目からは覚えず、点滅もしない（PP D-2）。</i></span>
+<span>            if calls.count &lt; 6 { calls.append(Position(program: program, step: pc)) }</span>
+<span>        } else {</span>
+<span>            <i>// 途中で止めたサブルーチンの戻り番地は、RST か CP を押すまで残る（PP IV-51）。</i></span>
+<span>            mode = .running</span>
+<span>        }</span>
+<span>        program = to.program</span>
+<span>        pc = to.step</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 439〜443行</p><pre class="code" data-file="CalcCore/Execute" data-first="439" style="counter-reset:n 438"><span>    private func ret() {</span>
+<span>        guard let back = calls.popLast() else { stop(); return }</span>
+<span>        program = back.program</span>
+<span>        pc = back.step</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 456〜462行</p><pre class="code" data-file="CalcCore/Execute" data-first="456" style="counter-reset:n 455"><span>    private func select(_ n: Int) {</span>
+<span>        guard n &lt;= module?.programs.count ?? 0 else { error = true; return }</span>
+<span>        if running { pendingProgram = n; return }</span>
+<span>        program = n</span>
+<span>        pc = 0</span>
+<span>        calls = []</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r3-6" value="問題なし"> 問題なし</label><label><input type="radio" name="r3-6" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r3-6" value="判断できない"> 判断できない</label></div>
+<textarea id="t3-6" rows="2" aria-label="3-6 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c3-7" data-title="統計の式が正しいか">
+<h4><span>3-7</span>統計の式が正しいか</h4>
+<p>レジスタ 01〜06 に、Σy、Σy²、N、Σx、Σx²、Σxy の順に積みます。標準偏差は N−1 で割り、Op 11 の分散は N で割ります。</p><p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul><li><kbd data-keys="9 6 2nd Σ+ 8 1 2nd Σ+ 8 7 2nd Σ+ 7 0 2nd Σ+ 9 3 2nd Σ+ 7 7 2nd Σ+ 2nd x̄" data-shows="84.">9 6 2nd Σ+ 8 1 2nd Σ+ 8 7 2nd Σ+ 7 0 2nd Σ+ 9 3 2nd Σ+ 7 7 2nd Σ+ 2nd x̄</kbd> → <b>84.</b></li><li><kbd data-keys="9 6 2nd Σ+ 8 1 2nd Σ+ 8 7 2nd Σ+ 7 0 2nd Σ+ 9 3 2nd Σ+ 7 7 2nd Σ+ INV 2nd x̄" data-shows="9.879271228">9 6 2nd Σ+ 8 1 2nd Σ+ 8 7 2nd Σ+ 7 0 2nd Σ+ 9 3 2nd Σ+ 7 7 2nd Σ+ INV 2nd x̄</kbd> → <b>9.879271228</b></li></ul>
+<details><summary>対象のコードを見る（40行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 466〜475行</p><pre class="code" data-file="CalcCore/Execute" data-first="466" style="counter-reset:n 465"><span>    private func accumulate(_ inv: Bool) {</span>
+<span>        let y = x</span>
+<span>        let sign = inv ? -Num.one : .one</span>
+<span>        for (n, v) in [(1, y), (2, y * y), (3, .one), (4, t), (5, t * t), (6, t * y)] {</span>
+<span>            guard n &lt; registerCount else { error = true; return }</span>
+<span>            writeRegister(n, check(readRegister(n) + sign * v))</span>
+<span>        }</span>
+<span>        x = readRegister(3)</span>
+<span>        t = t + sign</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 477〜480行</p><pre class="code" data-file="CalcCore/Execute" data-first="477" style="counter-reset:n 476"><span>    private func mean() {</span>
+<span>        t = divide(readRegister(4), readRegister(3))</span>
+<span>        x = divide(readRegister(1), readRegister(3))</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 482〜490行</p><pre class="code" data-file="CalcCore/Execute" data-first="482" style="counter-reset:n 481"><span>    <i>/// (y の分散, x の分散)。N で割る。</i></span>
+<span>    private func variances() -&gt; (Num, Num) {</span>
+<span>        let n = readRegister(3)</span>
+<span>        func variance(_ sum: Int, _ squares: Int) -&gt; Num {</span>
+<span>            let m = divide(readRegister(sum), n)</span>
+<span>            return divide(readRegister(squares), n) - m * m</span>
+<span>        }</span>
+<span>        return (variance(1, 2), variance(4, 5))</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 492〜502行</p><pre class="code" data-file="CalcCore/Execute" data-first="492" style="counter-reset:n 491"><span>    private func deviation() {</span>
+<span>        let n = readRegister(3)</span>
+<span>        let (vy, vx) = variances()</span>
+<span>        func deviate(_ v: Num) -&gt; Num {</span>
+<span>            let s = divide(v * n, n - .one)</span>
+<span>            if s.isNegative { error = true }</span>
+<span>            return Num(s.magnitude.double.squareRoot())</span>
+<span>        }</span>
+<span>        t = deviate(vx)</span>
+<span>        x = deviate(vy)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute.swift</a> 504〜510行</p><pre class="code" data-file="CalcCore/Execute" data-first="504" style="counter-reset:n 503"><span>    private func line() -&gt; (slope: Num, intercept: Num)? {</span>
+<span>        let n = readRegister(3), sy = readRegister(1), sx = readRegister(4)</span>
+<span>        let den = readRegister(5) - divide(sx * sx, n)</span>
+<span>        guard !(n &lt; Num(2)), !den.isZero else { error = true; return nil }</span>
+<span>        let slope = check((readRegister(6) - sx * sy / n) / den)</span>
+<span>        return (slope, check((sy - slope * sx) / n))</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r3-7" value="問題なし"> 問題なし</label><label><input type="radio" name="r3-7" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r3-7" value="判断できない"> 判断できない</label></div>
+<textarea id="t3-7" rows="2" aria-label="3-7 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article></section><section id="s4"><h3>4. 保存とカード</h3><p>外から来るデータと、待ち時間をはさむ処理を見ます。</p><article id="c4-1" data-title="カードの読み書きの条件が合っているか">
+<h4><span>4-1</span>カードの読み書きの条件が合っているか</h4>
+<p><a href="#card">判断の図</a>と見比べてください。保護付きの面が、書き写しや強制読み込みで漏れないことも確かめてください。</p>
+<details><summary>対象のコードを見る（36行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/CardReader.swift">CardReader.swift</a> 4〜20行</p><pre class="code" data-file="CalcCore/CardReader" data-first="4" style="counter-reset:n 3"><span>    <i>/// カードの片面をスロットに通す。書き込んだ場合は内容の変わったカードを返す。</i></span>
+<span>    <i>/// 読み書きの可否は表示中の数で決まる（docs/01-仕様.md「磁気カード」）。</i></span>
+<span>    public func insert(_ card: Card, side: Int) -&gt; Card {</span>
+<span>        guard mode == .ready || waitingForCard, model.hasCardReader else { return card }</span>
+<span>        let writing = waitingToWrite</span>
+<span>        finishEntry()</span>
+<span>        var result = card</span>
+<span>        if error || !(format.fix ?? 0 == 0) {</span>
+<span>            reject(x.int % 100)</span>
+<span>        } else if writing {</span>
+<span>            write(&amp;result, side)</span>
+<span>        } else {</span>
+<span>            read(card.sides[side])</span>
+<span>        }</span>
+<span>        if case .waitingForCard(_, resumes: true) = mode { mode = .running } else { mode = .ready }</span>
+<span>        return result</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/CardReader.swift">CardReader.swift</a> 29〜39行</p><pre class="code" data-file="CalcCore/CardReader" data-first="29" style="counter-reset:n 28"><span>    private func write(_ card: inout Card, _ side: Int) {</span>
+<span>        let n = x.int</span>
+<span>        guard (1...4).contains(abs(n)) else { reject(n % 100); return }</span>
+<span>        let range = bankRange(abs(n))</span>
+<span>        let programOnly = range.upperBound &lt;= programSteps</span>
+<span>        if protected &amp;&amp; programOnly { reject(n); return }</span>
+<span>        <i>// データを含むバンクは保護できない。</i></span>
+<span>        card.sides[side] = CardSide(bank: abs(n), partition: partition, protected: n &lt; 0 &amp;&amp; programOnly,</span>
+<span>                                    steps: Array(memory[range]))</span>
+<span>        x = Num(n)</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/CardReader.swift">CardReader.swift</a> 41〜52行</p><pre class="code" data-file="CalcCore/CardReader" data-first="41" style="counter-reset:n 40"><span>    private func read(_ side: CardSide?) {</span>
+<span>        let n = x.int</span>
+<span>        guard (0...4).contains(abs(n)) else { reject(n % 100); return }</span>
+<span>        <i>// 何も記録されていない面は読み取りエラー（0 の点滅）になる。</i></span>
+<span>        guard let side else { reject(0); return }</span>
+<span>        let forced = n &lt; 0 &amp;&amp; !side.protected</span>
+<span>        let matches = (n == 0 || abs(n) == side.bank) &amp;&amp; side.partition == partition</span>
+<span>        guard forced || matches else { reject(side.bank); return }</span>
+<span>        memory.replaceSubrange(bankRange(forced ? abs(n) : side.bank), with: side.steps)</span>
+<span>        if side.protected { protected = true }</span>
+<span>        x = Num(side.protected ? -side.bank : side.bank)</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r4-1" value="問題なし"> 問題なし</label><label><input type="radio" name="r4-1" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r4-1" value="判断できない"> 判断できない</label></div>
+<textarea id="t4-1" rows="2" aria-label="4-1 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c4-2" data-title="壊れたファイルや細工したファイルを受け取らないか">
+<h4><span>4-2</span>壊れたファイルや細工したファイルを受け取らないか</h4>
+<p>外から入るのは、保存ファイルとカードのファイルの2つだけです。ここで見落とした値は、後で配列の範囲外を読む原因になります。検査していない項目がないかを見てください。</p>
+<details><summary>対象のコードを見る（51行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Card.swift">Card.swift</a> 36〜42行</p><pre class="code" data-file="CalcCore/Card" data-first="36" style="counter-reset:n 35"><span>    <i>/// 外から取り込んだカードが、読み書きできる形になっているか</i></span>
+<span>    public var isValid: Bool {</span>
+<span>        labels.count == 5 &amp;&amp; labels2.count == 5 &amp;&amp; sides.count == 2 &amp;&amp; sides.compactMap { $0 }.allSatisfy {</span>
+<span>            (1...4).contains($0.bank) &amp;&amp; (0...Model.m59.maxPartition).contains($0.partition)</span>
+<span>                &amp;&amp; $0.steps.count == 240 &amp;&amp; $0.steps.allSatisfy { $0 &lt; 100 }</span>
+<span>        }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator.swift</a> 186〜193行</p><pre class="code" data-file="CalcCore/Calculator" data-first="186" style="counter-reset:n 185"><span>    public func restore(_ c: ConstantMemory) {</span>
+<span>        <i>// 保存ファイルが書き換えられていても、範囲外の値は受け取らない。</i></span>
+<span>        guard c.steps.count == memory.count, c.steps.allSatisfy({ $0 &lt; 100 }),</span>
+<span>              (0...model.maxPartition).contains(c.partition), (0...8).contains(c.fix ?? 0) else { return }</span>
+<span>        memory = c.steps</span>
+<span>        partition = c.partition</span>
+<span>        format.fix = c.fix</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AppState.swift">AppState.swift</a> 44〜53行</p><pre class="code" data-file="CalcApp/AppState" data-first="44" style="counter-reset:n 43"><span>    <i>/// 保存する内容。カード、差しているモジュール、機種、58C のメモリ</i></span>
+<span>    private struct Saved: Codable {</span>
+<span>        <i>/// 形式の版。内容の意味を変えたら上げる。1.1.1 までのファイルにはなく、1 とみなす。</i></span>
+<span>        static let currentVersion = 1</span>
+<span>        var version: Int? = currentVersion</span>
+<span>        var model: Model</span>
+<span>        var module: Int?</span>
+<span>        var memory: ConstantMemory</span>
+<span>        var cards: [Card]</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AppState.swift">AppState.swift</a> 59〜79行</p><pre class="code" data-file="CalcApp/AppState" data-first="59" style="counter-reset:n 58"><span>    <i>/// 引数はテストで差し替えるためのもの</i></span>
+<span>    init(file: URL = .applicationSupportDirectory.appending(path: &quot;AnoDentaku/state.json&quot;), travelTime: Duration = .milliseconds(1300)) {</span>
+<span>        self.file = file</span>
+<span>        self.travelTime = travelTime</span>
+<span>        if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode(Saved.self, from: data),</span>
+<span>           saved.version ?? 1 &lt;= Saved.currentVersion, saved.cards.allSatisfy({ $0.isValid }) {</span>
+<span>            calc = Calculator(model: saved.model, module: LibraryModule.all.first { $0.id == saved.module })</span>
+<span>            if saved.model == .m58C { calc.restore(saved.memory) }</span>
+<span>            cards = saved.cards</span>
+<span>        } else {</span>
+<span>            <i>// 読めない保存ファイルは上書きせず、別名で残す。</i></span>
+<span>            let broken = file.deletingLastPathComponent().appending(path: &quot;state-broken-\(Int(Date.now.timeIntervalSince1970)).json&quot;)</span>
+<span>            if (try? FileManager.default.moveItem(at: file, to: broken)) != nil {</span>
+<span>                notice = &quot;保存ファイルを読めなかったため、初期状態で始めました。元のファイルは \(broken.path(percentEncoded: false)) に残しています。&quot;</span>
+<span>            }</span>
+<span>            calc = Calculator(module: .master)</span>
+<span>            cards = Card.samples + (1...3).map { _ in Card() }</span>
+<span>        }</span>
+<span>        selection = cards.first?.id</span>
+<span>        refresh()</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AppState.swift">AppState.swift</a> 224〜236行</p><pre class="code" data-file="CalcApp/AppState" data-first="224" style="counter-reset:n 223"><span>    <i>/// ファイルのカードを手持ちに加える。カードとして読めなければ false を返す。</i></span>
+<span>    func addCard(from url: URL) -&gt; Bool {</span>
+<span>        <i>// カードは数 KB なので、1 MB を超えるファイルは読まない。</i></span>
+<span>        guard let data = try? FileHandle(forReadingFrom: url).read(upToCount: 1_000_001), data.count &lt;= 1_000_000,</span>
+<span>              var card = try? JSONDecoder().decode(Card.self, from: data), card.isValid else {</span>
+<span>            return false</span>
+<span>        }</span>
+<span>        card.id = UUID()</span>
+<span>        cards.append(card)</span>
+<span>        selection = card.id</span>
+<span>        save()</span>
+<span>        return true</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r4-2" value="問題なし"> 問題なし</label><label><input type="radio" name="r4-2" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r4-2" value="判断できない"> 判断できない</label></div>
+<textarea id="t4-2" rows="2" aria-label="4-2 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c4-3" data-title="保存に失敗したとき、利用者に伝わるか">
+<h4><span>4-3</span>保存に失敗したとき、利用者に伝わるか</h4>
+<p>保存は、終了時、ほかのアプリに移ったとき、カードが変わったときに行います。失敗が続くときは最初の1回だけ知らせ、終了時には必ず知らせます。</p>
+<details><summary>対象のコードを見る（20行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AppState.swift">AppState.swift</a> 81〜92行</p><pre class="code" data-file="CalcApp/AppState" data-first="81" style="counter-reset:n 80"><span>    func save() {</span>
+<span>        let saved = Saved(model: calc.model, module: calc.module?.id, memory: calc.constantMemory, cards: cards)</span>
+<span>        do {</span>
+<span>            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)</span>
+<span>            try JSONEncoder().encode(saved).write(to: file, options: .atomic)</span>
+<span>            saveFailed = false</span>
+<span>        } catch {</span>
+<span>            <i>// ほかのアプリに移るたびに保存するので、続けて失敗しても知らせるのは最初の1回だけにする。</i></span>
+<span>            if !saveFailed { notice = &quot;カードと設定を保存できませんでした。\(error.localizedDescription)&quot; }</span>
+<span>            saveFailed = true</span>
+<span>        }</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AnoDentakuApp.swift">AnoDentakuApp.swift</a> 14〜22行</p><pre class="code" data-file="CalcApp/AnoDentakuApp" data-first="14" style="counter-reset:n 13"><span>                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in</span>
+<span>                    state.save()</span>
+<span>                    guard state.saveFailed else { return }</span>
+<span>                    state.notice = nil</span>
+<span>                    let alert = NSAlert()</span>
+<span>                    alert.messageText = &quot;カードと設定を保存できませんでした。&quot;</span>
+<span>                    alert.informativeText = &quot;前回保存した後の変更は残りません。&quot;</span>
+<span>                    alert.runModal()</span>
+<span>                }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r4-3" value="問題なし"> 問題なし</label><label><input type="radio" name="r4-3" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r4-3" value="判断できない"> 判断できない</label></div>
+<textarea id="t4-3" rows="2" aria-label="4-3 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article><article id="c4-4" data-title="待っている間に状況が変わっても、正しく動くか">
+<h4><span>4-4</span>待っている間に状況が変わっても、正しく動くか</h4>
+<p>カードは通り抜けるまで1.3秒かかり、プログラムは5,000命令ごとに休みます。その間に利用者はカードを捨てたり、電源を切ったりできます。<code>await</code> の後で、前に調べたことを信じ続けていないかを見てください。</p>
+<details><summary>対象のコードを見る（28行）</summary><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AppState.swift">AppState.swift</a> 184〜199行</p><pre class="code" data-file="CalcApp/AppState" data-first="184" style="counter-reset:n 183"><span>    <i>/// 選んだカードをスロットに通す。通り終わったところで読み書きの結果が表示される。</i></span>
+<span>    func passCard() async {</span>
+<span>        guard canPassCard, let card = selected else { return }</span>
+<span>        passing = card</span>
+<span>        progress = 0</span>
+<span>        try? await Task.sleep(for: .milliseconds(30))</span>
+<span>        progress = 1</span>
+<span>        try? await Task.sleep(for: travelTime)</span>
+<span>        passing = nil</span>
+<span>        <i>// 通っている間に捨てられたカードは読み書きしない。</i></span>
+<span>        guard let index = cards.firstIndex(where: { $0.id == card.id }) else { return }</span>
+<span>        cards[index] = calc.insert(cards[index], side: side)</span>
+<span>        windowCard = card.id</span>
+<span>        save()</span>
+<span>        update()</span>
+<span>    }</span></pre><p class="file"><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AppState.swift">AppState.swift</a> 116〜131行</p><pre class="code" data-file="CalcApp/AppState" data-first="116" style="counter-reset:n 115"><span>    <i>/// 表示を写し、プログラムが動き出していれば止まるまで進める。</i></span>
+<span>    private func update() {</span>
+<span>        refresh()</span>
+<span>        guard calc.running, runner == nil else { return }</span>
+<span>        runner = Task {</span>
+<span>            while calc.running {</span>
+<span>                <i>// 遅い方は 1/50 秒に1命令。実機の平均的な速さに近づけた目安の値</i></span>
+<span>                calc.run(limit: slow ? 1 : 5_000)</span>
+<span>                refresh()</span>
+<span>                try? await Task.sleep(for: calc.pauseRequested ? .milliseconds(500) : .milliseconds(slow ? 20 : 8))</span>
+<span>                calc.pauseRequested = false</span>
+<span>            }</span>
+<span>            runner = nil</span>
+<span>            refresh()</span>
+<span>        }</span>
+<span>    }</span></pre></details>
+<div class="answer"><label><input type="radio" name="r4-4" value="問題なし"> 問題なし</label><label><input type="radio" name="r4-4" value="指摘あり"> 指摘あり</label><label><input type="radio" name="r4-4" value="判断できない"> 判断できない</label></div>
+<textarea id="t4-4" rows="2" aria-label="4-4 のメモ" placeholder="気づいたこと（どの行で、どんなときに、何が起きるか）"></textarea>
+</article></section></section>
+
+<section id="send"><h2>結果を送る</h2>
+<p>回答した項目がここにまとまります。コピーして <a href="https://github.com/Masakai/ano-dentaku/issues/new">GitHub の Issue</a> に貼るか、依頼した人に送ってください。このページが自動で送信することはありません。</p>
+<p><label for="name">お名前（なくてもかまいません）</label><br><input id="name" type="text" autocomplete="off" style="font:inherit;padding:8px;width:min(100%,320px)"></p>
+<textarea id="result" rows="12" readonly aria-label="レビュー結果"></textarea>
+<p style="margin-top:12px"><button id="copy" type="button">結果をコピー</button></p></section>
+
+<section id="key"><h2>計算の命令は、手操作でもプログラムでも execute を通る</h2><figure><div class="scroll"><svg viewBox="0 0 900 470" style="min-width:680px" role="img" aria-label="キーを押してから表示が変わるまでの処理の流れ"><rect class="k" x="20" y="30" width="150" height="56" rx="8"/><text class="t kt" x="95.0" y="54.0">press(key)</text><text class="s kt" x="95.0" y="73.0">入口</text><path class="l " d="M170 58 H206" marker-end="url(#a)"/><rect class="b" x="210" y="20" width="210" height="76" rx="8"/><text class="t bt" x="315.0" y="54.0">今の状態で受け付けるか</text><text class="s bt" x="315.0" y="73.0">電源・実行中・カード待ち</text><path class="l " d="M420 58 H476" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="448" y="14">2nd・INV を処理</text><rect class="b" x="480" y="30" width="180" height="56" rx="8"/><text class="t bt" x="570.0" y="54.0">handle(code)</text><text class="s bt" x="570.0" y="73.0">キーコードに変換済み</text><path class="l " d="M660 58 H716" marker-end="url(#a)"/><rect class="b" x="720" y="30" width="160" height="56" rx="8"/><text class="t bt" x="800.0" y="54.0">feed(code)</text><text class="s bt" x="800.0" y="73.0">番地や番号の続き</text><text class="s" style="text-anchor:middle" x="690" y="50">続き</text><path class="l " d="M530 86 V146" marker-end="url(#a)"/><text class="s" style="text-anchor:end" x="520" y="122">LRN 中</text><path class="l " d="M610 86 V146" marker-end="url(#a)"/><text class="s" style="text-anchor:start" x="620" y="122">計算中</text><rect class="b" x="400" y="150" width="160" height="56" rx="8"/><text class="t bt" x="480.0" y="174.0">learn(code)</text><text class="s bt" x="480.0" y="193.0">メモリへ書く</text><rect class="b" x="580" y="150" width="170" height="56" rx="8"/><text class="t bt" x="665.0" y="174.0">keyboard(code)</text><text class="s bt" x="665.0" y="193.0">手操作の命令</text><path class="l " d="M665 206 V256" marker-end="url(#a)"/><text class="s" style="text-anchor:start" x="675" y="236">命令がそろった</text><path class="l " d="M800 86 V284 H754" marker-end="url(#a)"/><rect class="b" x="580" y="260" width="170" height="56" rx="8"/><text class="t bt" x="665.0" y="284.0">perform()</text><text class="s bt" x="665.0" y="303.0">1命令を手渡す</text><path class="l " d="M580 288 H476" marker-end="url(#a)"/><rect class="k" x="292" y="254" width="180" height="68" rx="8"/><text class="t kt" x="382.0" y="284.0">execute(op)</text><text class="s kt" x="382.0" y="303.0">Execute.swift</text><rect class="b" x="20" y="254" width="190" height="68" rx="8"/><text class="t bt" x="115.0" y="284.0">step() → next()</text><text class="s bt" x="115.0" y="303.0">メモリから1命令</text><path class="l " d="M210 288 H288" marker-end="url(#a)"/><path class="l " d="M382 322 V372" marker-end="url(#a)"/><rect class="b" x="262" y="376" width="240" height="68" rx="8"/><text class="t bt" x="382.0" y="406.0">x・メモリ・表示形式を更新</text><text class="s bt" x="382.0" y="425.0">エラーなら error = true</text><path class="l " d="M262 410 H214" marker-end="url(#a)"/><rect class="b" x="20" y="376" width="190" height="68" rx="8"/><text class="t bt" x="115.0" y="406.0">AppState.refresh()</text><text class="s bt" x="115.0" y="425.0">表示用の値を写す</text></svg></div><figcaption>命令の意味を確かめる場所は execute の1か所で済む。LRN、SST、R/S のように実行を制御するキーは、keyboard の中で処理が終わる。LRN 中は feed もメモリへ書く。</figcaption></figure>
+<p>たとえば <code>STO 0 5</code> は、STO で「レジスタ番号が2桁続く」と記録し（<code>operandList</code>）、0 と 5 を <code>feed</code> が受け取り、そろった時点で <code>perform</code> が実行します。</p></section>
+<section id="state"><h2>計算機は5つの状態を行き来する</h2><figure><div class="scroll"><svg viewBox="0 0 900 400" style="min-width:680px" role="img" aria-label="計算機の5つの状態と、状態を移すキー"><rect class="k" x="360" y="160" width="180" height="72" rx="8"/><text class="t kt" x="450.0" y="192.0">計算</text><text class="s kt" x="450.0" y="211.0">.ready</text><rect class="b" x="40" y="160" width="180" height="72" rx="8"/><text class="t bt" x="130.0" y="192.0">書き込み</text><text class="s bt" x="130.0" y="211.0">.learning</text><rect class="b" x="680" y="160" width="180" height="72" rx="8"/><text class="t bt" x="770.0" y="192.0">実行</text><text class="s bt" x="770.0" y="211.0">.running</text><rect class="b" x="360" y="310" width="180" height="66" rx="8"/><text class="t bt" x="450.0" y="339.0">カード待ち</text><text class="s bt" x="450.0" y="358.0">.waitingForCard</text><rect class="b" x="360" y="24" width="180" height="60" rx="8"/><text class="t bt" x="450.0" y="50.0">電源切</text><text class="s bt" x="450.0" y="69.0">.off</text><path class="l " d="M360 182 H224" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="292" y="172">LRN</text><path class="l " d="M220 212 H356" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="290" y="236">LRN・満杯</text><path class="l " d="M540 182 H676" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="608" y="172">R/S・A〜E・SBR</text><path class="l " d="M680 212 H544" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="612" y="236">R/S・RST・停止</text><path class="l " d="M430 232 V306" marker-end="url(#a)"/><text class="s" style="text-anchor:end" x="420" y="274">2nd Write</text><path class="l " d="M470 306 V236" marker-end="url(#a)"/><text class="s" style="text-anchor:start" x="480" y="274">差し込む・R/S</text><path class="l " d="M770 232 V344 H544" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="664" y="336">プログラム中の Write</text><path class="l " d="M540 362 H810 V236" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="674" y="382">差し込むと再開</text><path class="l " d="M430 84 V156" marker-end="url(#a)"/><text class="s" style="text-anchor:end" x="420" y="124">入れる</text><path class="l " d="M470 156 V88" marker-end="url(#a)"/><text class="s" style="text-anchor:start" x="480" y="124">切る</text></svg></div><figcaption>状態は mode という1つの値（enum Mode）で持つので、2つの状態が重なることはない。電源はどの状態からも切れる。「満杯」は最後の番地まで書いたとき、「停止」は飛び先がないときなど。</figcaption></figure></section>
+<section id="memory"><h2>プログラムとデータは1本のメモリを分け合う</h2><figure><div class="scroll"><svg viewBox="0 0 900 330" style="min-width:680px" role="img" aria-label="メモリの配置と1レジスタの中身"><rect class="gz" x="40.0" y="60" width="205.0" height="64"/><text class="t" style="text-anchor:middle" x="142.5" y="88">バンク1</text><text class="s" style="text-anchor:middle" x="142.5" y="108">000〜239</text><rect class="gz" x="245.0" y="60" width="205.0" height="64"/><text class="t" style="text-anchor:middle" x="347.5" y="88">バンク2</text><text class="s" style="text-anchor:middle" x="347.5" y="108">240〜479</text><rect class="oz" x="450.0" y="60" width="205.0" height="64"/><text class="t" style="text-anchor:middle" x="552.5" y="88">バンク3</text><text class="s" style="text-anchor:middle" x="552.5" y="108">480〜719</text><rect class="oz" x="655.0" y="60" width="205.0" height="64"/><text class="t" style="text-anchor:middle" x="757.5" y="88">バンク4</text><text class="s" style="text-anchor:middle" x="757.5" y="108">720〜959</text><text class="h" style="text-anchor:middle" x="245.0" y="44">プログラム 480ステップ（000〜479）</text><text class="h" style="text-anchor:middle" x="655.0" y="44">データ 60レジスタ（59 → 00）</text><path class="l red" d="M450.0 50 V150"/><text class="s" style="text-anchor:middle" x="450.0" y="168">区分の境界。n 2nd Op 17 で動く（n×10 レジスタ）</text><text class="h" style="text-anchor:start" x="40" y="212">1レジスタ ＝ 8ステップ。例：−0.025 ＝ −2.500000000000 × 10⁻²</text><rect class="b" x="40" y="230" width="76" height="46"/><text class="t" style="text-anchor:middle" x="78" y="259">25</text><rect class="b" x="116" y="230" width="76" height="46"/><text class="t" style="text-anchor:middle" x="154" y="259">00</text><rect class="b" x="192" y="230" width="76" height="46"/><text class="t" style="text-anchor:middle" x="230" y="259">00</text><rect class="b" x="268" y="230" width="76" height="46"/><text class="t" style="text-anchor:middle" x="306" y="259">00</text><rect class="b" x="344" y="230" width="76" height="46"/><text class="t" style="text-anchor:middle" x="382" y="259">00</text><rect class="b" x="420" y="230" width="76" height="46"/><text class="t" style="text-anchor:middle" x="458" y="259">00</text><rect class="b" x="496" y="230" width="76" height="46"/><text class="t" style="text-anchor:middle" x="534" y="259">00</text><rect class="b" x="572" y="230" width="76" height="46"/><text class="t" style="text-anchor:middle" x="610" y="259">26</text><path class="l n" d="M42 286 v8 H531.0 v-8"/><text class="s" style="text-anchor:middle" x="283.20000000000005" y="312">仮数 13桁</text><path class="l n" d="M537.0 286 v8 H607.0 v-8"/><text class="s" style="text-anchor:middle" x="572" y="312">指数 02</text><path class="l n" d="M613.0 286 v8 H646 v-8"/><text class="s" style="text-anchor:start" x="617.6" y="312">符号 6</text><text class="s" style="text-anchor:start" x="668" y="250">符号は 2（仮数が負）と</text><text class="s" style="text-anchor:start" x="668" y="270">4（指数が負）の和</text></svg></div><figcaption>59 の初期状態。プログラムとデータは同じ memory（960バイト）を分け合い、レジスタ 00 は末尾にある。1バイトには 0〜99 だけが入る。</figcaption></figure>
+<p>実機と同じ配置なので、区分を変えると同じバイトがプログラムにもデータにも見えます。Ins と Del は境界の手前だけを動かします。</p></section>
+<section id="aos"><h2>優先順位は、保留した演算を積んで処理する</h2>
+<p><code>2 + 3 × 4 =</code> を押したときの変化です。<code>binary</code> が演算を積み、<code>collapse</code> が優先順位の高いものから済ませます。</p>
+<div class="scroll"><table><thead><tr><th>押したキー</th><th>表示の値 x</th><th>保留中の数 hir</th><th>保留中の演算 operators</th><th>起きること</th></tr></thead><tbody>
+<tr><td>2 +</td><td>2</td><td>2</td><td>+</td><td>足し算を保留する</td></tr>
+<tr><td>3 ×</td><td>3</td><td>2、3</td><td>+、×</td><td>× は + より優先なので、+ を残して積む</td></tr>
+<tr><td>4 =</td><td>14</td><td>（空）</td><td>（空）</td><td>3×4＝12、2＋12＝14 の順に済ませる</td></tr></tbody></table></div>
+<p>かっこは、開いた時点の保留の数を <code>parens</code> に覚えておき、閉じたときにそこまでを計算します。保留は8個、かっこは9段までです。四則は整数で13桁に切り捨て、三角関数や対数は <code>Double</code> で計算してから13桁に直します。</p></section>
+<section id="run"><h2>プログラムは少し進めては画面に戻る</h2><figure><div class="scroll"><svg viewBox="0 0 900 230" style="min-width:680px" role="img" aria-label="プログラム実行のくり返し"><rect class="k" x="20" y="70" width="170" height="70" rx="8"/><text class="t kt" x="105.0" y="101.0">runner（Task）</text><text class="s kt" x="105.0" y="120.0">calc.running の間</text><path class="l " d="M190 105 H236" marker-end="url(#a)"/><rect class="b" x="240" y="70" width="190" height="70" rx="8"/><text class="t bt" x="335.0" y="101.0">run(limit: 5000)</text><text class="s bt" x="335.0" y="120.0">低速では1命令</text><path class="l " d="M430 105 H476" marker-end="url(#a)"/><rect class="b" x="480" y="70" width="170" height="70" rx="8"/><text class="t bt" x="565.0" y="101.0">refresh()</text><text class="s bt" x="565.0" y="120.0">LED と印字を更新</text><path class="l " d="M650 105 H696" marker-end="url(#a)"/><rect class="b" x="700" y="70" width="180" height="70" rx="8"/><text class="t bt" x="790.0" y="101.0">8ミリ秒休む</text><text class="s bt" x="790.0" y="120.0">低速 20、Pause 500</text><path class="l " d="M790 140 V194 H105 V144" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="450" y="186">まだ実行中なら、くり返す</text><text class="s" style="text-anchor:middle" x="790" y="40">この間に R/S を受け付ける</text><path class="l d" d="M790 46 V68"/></svg></div><figcaption>計算は画面と同じメインスレッドで動く。5,000命令ごとに休むので、無限ループでも画面が止まらない。</figcaption></figure></section>
+<section id="card"><h2>カードの読み書きは、表示中の数で決まる</h2><figure><div class="scroll"><svg viewBox="0 0 900 390" style="min-width:680px" role="img" aria-label="カードを差し込んだときの判断"><rect class="k" x="330" y="16" width="240" height="52" rx="8"/><text class="t kt" x="450.0" y="47.0">insert(card, side)</text><path class="l " d="M450 68 V96" marker-end="url(#a)"/><rect class="b" x="310" y="100" width="280" height="56" rx="8"/><text class="t bt" x="450.0" y="133.0">エラー中、または Fix 指定中か</text><path class="l " d="M590 128 H676" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="632" y="120">はい</text><rect class="o" x="680" y="100" width="190" height="56" rx="8"/><text class="t ot" x="775.0" y="124.0">拒否</text><text class="s ot" x="775.0" y="143.0">数を点滅</text><path class="l " d="M450 156 V188" marker-end="url(#a)"/><text class="s" style="text-anchor:start" x="460" y="176">いいえ</text><rect class="b" x="330" y="192" width="240" height="50" rx="8"/><text class="t bt" x="450.0" y="222.0">2nd Write の後か</text><path class="l " d="M330 217 H215 V262" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="270" y="209">はい（書く）</text><path class="l " d="M570 217 H685 V262" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="632" y="209">いいえ（読む）</text><rect class="b" x="30" y="266" width="370" height="108" rx="8"/><rect class="b" x="500" y="266" width="370" height="108" rx="8"/><text class="s" style="text-anchor:start" x="48" y="292">表示が ±1〜±4 でなければ拒否</text><text class="s" style="text-anchor:start" x="48" y="316">保護中のプログラムは書き写せない</text><text class="s" style="text-anchor:start" x="48" y="340">負の番号なら保護付き（データ面は不可）</text><text class="s" style="text-anchor:start" x="48" y="364">カードにバンクの240ステップを写す</text><text class="s" style="text-anchor:start" x="518" y="292">未記録の面は拒否</text><text class="s" style="text-anchor:start" x="518" y="316">番号と区分がカードと合わなければ拒否</text><text class="s" style="text-anchor:start" x="518" y="340">負の番号なら無視して読む（保護面は除く）</text><text class="s" style="text-anchor:start" x="518" y="364">240ステップを丸ごとメモリに写す</text></svg></div><figcaption>カードの1面は「バンク番号、区分、保護、240ステップ」の組。読み書きの可否は表示中の数で決まる。</figcaption></figure></section>
+<section id="lib"><h2>ライブラリも同じ命令で動く</h2><figure><div class="scroll"><svg viewBox="0 0 900 150" style="min-width:680px" role="img" aria-label="ライブラリの記号がキーコードになり実行されるまで"><rect class="b" x="20" y="40" width="250" height="70" rx="8"/><text class="t bt" x="145.0" y="71.0">l:A sq rtn</text><text class="s bt" x="145.0" y="90.0">ソースの記号</text><path class="l " d="M270 75 H346" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="308" y="66">assemble</text><rect class="k" x="350" y="40" width="220" height="70" rx="8"/><text class="t kt" x="460.0" y="71.0">76 11 33 92</text><text class="s kt" x="460.0" y="90.0">キーコードの列</text><path class="l " d="M570 75 H646" marker-end="url(#a)"/><text class="s" style="text-anchor:middle" x="608" y="66">next()</text><rect class="k" x="650" y="40" width="230" height="70" rx="8"/><text class="t kt" x="765.0" y="71.0">execute(op)</text><text class="s kt" x="765.0" y="90.0">本体のプログラムと共通</text></svg></div><figcaption>A を押すと2乗して戻るだけの例。アセンブラは起動後に1度だけ働き、結果は実機のキーコードと同じ番号の列になる。</figcaption></figure>
+<p>ライブラリの74本は今回の対象に入れていません。計算の分野に詳しい方に、<a href="https://github.com/Masakai/ano-dentaku/blob/main/docs/03-ライブラリ.md">使い方の一覧</a>の例題で答えを確かめてもらうのが確実です。</p></section>
+
+<section id="files"><h2>読むのは全体の約2割</h2>
+<p>画面の見た目と操作は、アプリを使って確かめます。行数は空行とコメントを除いた数です。</p>
+<div class="scroll"><table><thead><tr><th>ファイル</th><th>役割</th><th>行数</th><th>確認項目</th></tr></thead><tbody><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Execute.swift">Execute</a></td><td>命令の実行。優先順位、関数、分岐、統計、Op、印字</td><td class="num">502</td><td><a href="#c3-1">3-1</a>、<a href="#c3-2">3-2</a>、<a href="#c3-3">3-3</a>、<a href="#c3-4">3-4</a>、<a href="#c3-5">3-5</a>、<a href="#c3-6">3-6</a>、<a href="#c3-7">3-7</a></td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Calculator.swift">Calculator</a></td><td>状態、キー入力、LRN、電源、実行ループ</td><td class="num">356</td><td><a href="#c2-1">2-1</a>、<a href="#c2-2">2-2</a>、<a href="#c2-3">2-3</a>、<a href="#c4-2">4-2</a></td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AppState.swift">AppState</a></td><td>エンジンと画面の橋渡し、保存、カードの通過</td><td class="num">199</td><td><a href="#c4-2">4-2</a>、<a href="#c4-3">4-3</a>、<a href="#c4-4">4-4</a></td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/CardReader.swift">CardReader</a></td><td>カードの読み書きの条件</td><td class="num">44</td><td><a href="#c4-1">4-1</a></td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Card.swift">Card</a></td><td>カードの型と、取り込み時の検査</td><td class="num">35</td><td><a href="#c4-2">4-2</a></td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Num.swift">Num</a></td><td>13桁の10進数と、メモリ上の表現</td><td class="num">98</td><td><a href="#c1-1">1-1</a>、<a href="#c1-2">1-2</a>、<a href="#c3-4">3-4</a></td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/DisplayFormat.swift">DisplayFormat</a></td><td>LED に出す文字列（Fix・EE・Eng）</td><td class="num">66</td><td><a href="#c1-3">1-3</a></td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Keys.swift">Keys</a></td><td>キー配列とキーコード</td><td class="num">38</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Assembler.swift">Assembler</a></td><td>ライブラリ用の記号の変換</td><td class="num">78</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/Module.swift">Module</a></td><td>モジュールとプログラムの型</td><td class="num">20</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/MasterLibrary.swift">MasterLibrary</a></td><td>互換モジュール25本</td><td class="num">331</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/ExtraModules.swift">ExtraModules</a></td><td>独自の12モジュール49本</td><td class="num">379</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcCore/SampleCards.swift">SampleCards</a></td><td>付属カード5枚</td><td class="num">47</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/CalculatorView.swift">CalculatorView</a></td><td>本体、キー、スロット、キーボード入力</td><td class="num">168</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/ContentView.swift">ContentView</a></td><td>カード、モジュール、プリンターの各パネル</td><td class="num">177</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/LEDView.swift">LEDView</a></td><td>7セグメント表示</td><td class="num">64</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/CardView.swift">CardView</a></td><td>カードの絵と配色</td><td class="num">74</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/HelpView.swift">HelpView</a></td><td>ヘルプ</td><td class="num">49</td><td>対象外</td></tr><tr><td><a href="https://github.com/Masakai/ano-dentaku/blob/main/Sources/CalcApp/AnoDentakuApp.swift">AnoDentakuApp</a></td><td>起動、ウインドウ、メニュー</td><td class="num">73</td><td><a href="#c4-3">4-3</a></td></tr></tbody></table></div>
+<p style="margin-top:16px">手元で動かす場合は、macOS 15 以降と Xcode を用意して次を実行します。</p>
+<pre>git clone https://github.com/Masakai/ano-dentaku.git
+cd ano-dentaku
+swift test
+bash scripts/build-app.sh
+open "build/Ano Dentaku.app"</pre>
+<p>実機の挙動の根拠と、確認できていない挙動は <a href="https://github.com/Masakai/ano-dentaku/blob/main/docs/01-仕様.md">仕様</a> にあります。PP は公式マニュアル Personal Programming のページ番号です。</p></section>
+
+<section id="words"><h2>コードを読むための用語</h2>
+<dl>
+<dt>x、t</dt><dd>x は表示中の値、t は比較と座標変換に使うもう1つの値</dd>
+<dt>キーコード</dt><dd>キーの行と列で決まる2桁の番号。1行1列の A は 11。2nd 側は列に5を足す。数字キーだけは数字そのもの</dd>
+<dt>ステップ</dt><dd>プログラムの1単位。キーコードなどの2桁が1つ入る</dd>
+<dt>区分（partition）</dt><dd>メモリのうちデータに使うレジスタの組数。1組は10個</dd>
+<dt>バンク</dt><dd>メモリを240ステップごとに分けた単位。カードの1面に入る量</dd>
+<dt>HIR</dt><dd>保留中の数を入れる8個の内部レジスタ</dd>
+<dt>Ind</dt><dd>レジスタの中身を番号や番地として使う間接指定</dd>
+<dt>Pgm、Op</dt><dd>Pgm はライブラリのプログラムを選ぶ命令、Op は番号で選ぶ特殊機能</dd>
+<dt>Dsz</dt><dd>レジスタを1減らし、0 でなければ飛ぶ命令。くり返しに使う</dd>
+</dl></section>
+</main>
+<script>
+{
+const key = 'ano-dentaku-review-' + document.body.dataset.version;
+const articles = [...document.querySelectorAll('article')];
+const name = document.getElementById('name');
+const result = document.getElementById('result');
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+const no = a => a.id.slice(1);
+const choice = a => a.querySelector('input:checked')?.value || '';
+const note = a => a.querySelector('textarea').value.trim();
+for (const a of articles) {
+    const s = saved[no(a)] || {};
+    for (const i of a.querySelectorAll('input')) i.checked = i.value === s.choice;
+    a.querySelector('textarea').value = s.note || '';
+}
+name.value = saved.name || '';
+const update = () => {
+    const data = { name: name.value };
+    for (const a of articles) data[no(a)] = { choice: choice(a), note: note(a) };
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
+    for (const d of document.querySelectorAll('.done')) {
+        const own = articles.filter(a => no(a).startsWith(d.dataset.step + '-'));
+        d.textContent = '回答 ' + own.filter(choice).length + ' / ' + own.length;
+    }
+    const lines = ['## Ano Dentaku ' + document.body.dataset.version + ' のレビュー結果', ''];
+    if (name.value.trim()) lines.push('レビューした人：' + name.value.trim(), '');
+    lines.push('回答 ' + articles.filter(choice).length + ' / ' + articles.length + ' 件', '');
+    for (const a of articles) {
+        if (!choice(a) && !note(a)) continue;
+        lines.push('- **' + no(a) + ' ' + a.dataset.title + '**：' + (choice(a) || '未回答'));
+        if (note(a)) lines.push(...note(a).split('\n').map(l => '  > ' + l));
+    }
+    result.value = lines.join('\n');
+};
+document.addEventListener('input', e => { if (e.target !== result) update(); });
+document.getElementById('copy').addEventListener('click', async e => {
+    result.select();
+    try { await navigator.clipboard.writeText(result.value); } catch { document.execCommand('copy'); }
+    e.target.textContent = 'コピーしました';
+    setTimeout(() => { e.target.textContent = '結果をコピー'; }, 2000);
+});
+update();
+}
+</script>
+</body>
+</html>

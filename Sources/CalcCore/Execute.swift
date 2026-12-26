@@ -115,7 +115,7 @@ extension Calculator {
         case 36: if let n = next() { select(n) }
         case 62: if let n = indirect() { select(n) }
         case 81: resetPointer()
-        case 91: running = false
+        case 91: stop()
         case 66: pauseRequested = running && program == 0 && !protected
 
         // 特殊機能と周辺機器
@@ -126,9 +126,7 @@ extension Calculator {
         case 90: inv ? listRegisters() : listProgram()
         case 96:
             guard model.hasCardReader else { error = true; return }
-            cardWait = inv ? .read : .write
-            resumeAfterCard = running
-            running = false
+            mode = .waitingForCard(writing: !inv, resumes: running)
         default: break
         }
     }
@@ -357,13 +355,13 @@ extension Calculator {
         guard let n = isIndirect ? indirect() : next() else { error = true; return }
         if n < registerCount { body(n); return }
         error = true
-        if isIndirect { running = false }
+        if isIndirect { stop() }
     }
 
     /// 次のステップが示すレジスタの整数部。負なら 0 とする。
     private func indirect() -> Int? {
         guard let r = next() else { return nil }
-        guard r < registerCount else { error = true; running = false; return nil }
+        guard r < registerCount else { error = true; stop(); return nil }
         return max(readRegister(r).int, 0)
     }
 
@@ -414,7 +412,7 @@ extension Calculator {
         default: break
         }
         error = true
-        running = false
+        stop()
         return nil
     }
 
@@ -428,18 +426,18 @@ extension Calculator {
         pendingProgram = nil
         guard let to = resolve(a, in: target) else { return }
         if running {
-            // 戻り番地は6段まで
-            if calls.count < 6 { calls.append(Position(program: program, step: pc)) } else { error = true }
+            // 戻り番地は6段まで。7段目からは覚えず、点滅もしない（PP D-2）。
+            if calls.count < 6 { calls.append(Position(program: program, step: pc)) }
         } else {
-            calls = []
-            running = true
+            // 途中で止めたサブルーチンの戻り番地は、RST か CP を押すまで残る（PP IV-51）。
+            mode = .running
         }
         program = to.program
         pc = to.step
     }
 
     private func ret() {
-        guard let back = calls.popLast() else { running = false; return }
+        guard let back = calls.popLast() else { stop(); return }
         program = back.program
         pc = back.step
     }
@@ -595,14 +593,14 @@ extension Calculator {
         for i in pc..<max(pc, programSteps) {
             printLine(String(format: "%03d  %02d  ", i, Int(memory[i])) + mnemonic(Int(memory[i])))
         }
-        running = false
+        stop()
     }
 
     private func listRegisters() {
         for i in max(x.int, 0)..<max(registerCount, max(x.int, 0)) {
             printLine(printed(readRegister(i)) + " " + String(format: "%02d", i))
         }
-        running = false
+        stop()
     }
 
     private func listLabels() {
