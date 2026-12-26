@@ -1,0 +1,182 @@
+import CalcCore
+import Foundation
+import Observation
+
+enum Panel: String, CaseIterable {
+    case cards = "カード", module = "モジュール", printer = "プリンター"
+}
+
+/// 計算機本体と画面をつなぐ。本体は監視対象ではないので、操作のたびに refresh で表示用の値を写す。
+@MainActor @Observable
+final class AppState {
+    @ObservationIgnored private(set) var calc: Calculator
+    @ObservationIgnored private var runner: Task<Void, Never>?
+
+    private(set) var display = ""
+    private(set) var flashing = false
+    private(set) var isOn = true
+    private(set) var second = false
+    private(set) var inverse = false
+    private(set) var model = Model.m59
+    private(set) var moduleID: Int?
+    private(set) var program = 0
+    private(set) var waitingForCard = false
+    private(set) var waitingToWrite = false
+    private(set) var tape: [String] = []
+
+    var cards: [Card]
+    var selection: Card.ID?
+    /// 選んだカードで、読み取り側（左）に向けている面
+    var side = 0
+    /// ラベル窓に置いたカード
+    private(set) var windowCard: Card.ID?
+    /// スロットを通過中のカードと、その進み具合（0〜1）
+    private(set) var passing: Card?
+    var progress = 0.0
+
+    var panel = Panel.cards
+    var slow = false
+
+    /// 保存する内容。カード、差しているモジュール、機種、58C のメモリ
+    private struct Saved: Codable {
+        var model: Model
+        var module: Int?
+        var memory: ConstantMemory
+        var cards: [Card]
+    }
+
+    private static let file = URL.applicationSupportDirectory.appending(path: "AKARI59/state.json")
+
+    init() {
+        if let data = try? Data(contentsOf: Self.file), let saved = try? JSONDecoder().decode(Saved.self, from: data) {
+            calc = Calculator(model: saved.model, module: LibraryModule.all.first { $0.id == saved.module })
+            if saved.model == .m58C { calc.restore(saved.memory) }
+            cards = saved.cards
+        } else {
+            calc = Calculator(module: .master)
+            cards = Card.samples + (1...3).map { _ in Card() }
+        }
+        selection = cards.first?.id
+        refresh()
+    }
+
+    func save() {
+        let saved = Saved(model: calc.model, module: calc.module?.id, memory: calc.constantMemory, cards: cards)
+        try? FileManager.default.createDirectory(at: Self.file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(saved).write(to: Self.file, options: .atomic)
+    }
+
+    private func refresh() {
+        display = calc.display
+        flashing = calc.flashing
+        isOn = calc.isOn
+        second = calc.second
+        inverse = calc.inverse
+        model = calc.model
+        moduleID = calc.module?.id
+        program = calc.program
+        waitingForCard = calc.waitingForCard
+        waitingToWrite = calc.waitingToWrite
+        if tape.count != calc.tape.count { tape = calc.tape }
+    }
+
+    // MARK: 本体の操作
+
+    func press(_ key: Key) {
+        calc.press(key)
+        update()
+    }
+
+    /// 表示を写し、プログラムが動き出していれば止まるまで進める。
+    private func update() {
+        refresh()
+        guard calc.running, runner == nil else { return }
+        runner = Task {
+            while calc.running {
+                // 遅い方は 1/50 秒に1命令。実機の平均的な速さに近づけた目安の値
+                calc.run(limit: slow ? 1 : 5_000)
+                refresh()
+                try? await Task.sleep(for: calc.pauseRequested ? .milliseconds(500) : .milliseconds(slow ? 20 : 8))
+                calc.pauseRequested = false
+            }
+            runner = nil
+            refresh()
+        }
+    }
+
+    func togglePower() {
+        if calc.isOn { calc.powerOff() } else { calc.powerOn() }
+        windowCard = calc.isOn ? windowCard : nil
+        refresh()
+    }
+
+    func change(model: Model) {
+        guard model != calc.model else { return }
+        calc.changeModel(model)
+        windowCard = nil
+        refresh()
+    }
+
+    func insert(module: LibraryModule?) {
+        calc.insertModule(module)
+        refresh()
+    }
+
+    func select(program n: Int) {
+        for label in ["2nd", "LRN", "\(n / 10)", "\(n % 10)"] {
+            calc.press(Key.rows.joined().first { $0.label == label }!)
+        }
+        refresh()
+    }
+
+    func cutTape() {
+        calc.clearTape()
+        refresh()
+    }
+
+    // MARK: カード
+
+    var selected: Card? { cards.first { $0.id == selection } }
+
+    /// ラベル窓の内容。ライブラリを選んでいる間はそのプログラムのラベルを見せる。
+    var windowLabel: (title: String, labels: [String], labels2: [String])? {
+        if program > 0, let p = calc.module?.programs[program - 1] {
+            return (String(format: "%02d  ", program) + p.title, p.labels, p.labels2)
+        }
+        return cards.first { $0.id == windowCard }.map { ($0.title, $0.labels, $0.labels2) }
+    }
+
+    var canPassCard: Bool { isOn && model.hasCardReader && passing == nil && !calc.running && !calc.learning }
+
+    /// 選んだカードをスロットに通す。通り終わったところで読み書きの結果が表示される。
+    func passCard() async {
+        guard canPassCard, let card = selected, let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
+        passing = card
+        progress = 0
+        try? await Task.sleep(for: .milliseconds(30))
+        progress = 1
+        try? await Task.sleep(for: .milliseconds(1300))
+        cards[index] = calc.insert(cards[index], side: side)
+        windowCard = card.id
+        passing = nil
+        save()
+        update()
+    }
+
+    func addBlankCard() {
+        let card = Card()
+        cards.append(card)
+        selection = card.id
+    }
+
+    func discardSelected() {
+        cards.removeAll { $0.id == selection }
+        selection = cards.first?.id
+        save()
+    }
+
+    /// 付属カードのうち、手元からなくなったものを補う。
+    func restoreSamples() {
+        for sample in Card.samples where !cards.contains(where: { $0.title == sample.title }) { cards.append(sample) }
+    }
+}

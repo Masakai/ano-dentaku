@@ -112,13 +112,14 @@ public final class Calculator {
     public var registerCount: Int { partition * 10 }
     public var programSteps: Int { memory.count - partition * 80 }
     public var waitingForCard: Bool { cardWait != nil }
+    public var waitingToWrite: Bool { cardWait == .write }
     public var value: Double { x.double }
 
-    /// LED に出す文字列。実行中とカード待ちは空白で、実行中だけ左端に "[" が薄く灯る。
+    /// LED に出す文字列。実行中とカード待ちは空白で、実行中だけ左端に "[" が薄く灯る。Pause の間は表示レジスタを見せる。
     public var display: String {
         guard isOn else { return "" }
         if learning { return String(format: "%03d %02d", pc, Int(memory[pc])) }
-        if running { return "[" }
+        if running && !pauseRequested { return "[" }
         if waitingForCard { return "" }
         if let entry, entry.result == nil {
             let mant = (entry.negative ? "-" : "") + (entry.mantissa.isEmpty ? "0" : entry.mantissa)
