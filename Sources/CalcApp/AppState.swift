@@ -46,18 +46,23 @@ final class AppState {
         var cards: [Card]
     }
 
-    private static let file = URL.applicationSupportDirectory.appending(path: "AnoDentaku/state.json")
+    private let file: URL
+    /// カードがスロットを通り抜けるまでの時間
+    private let travelTime: Duration
 
-    init() {
-        if let data = try? Data(contentsOf: Self.file), let saved = try? JSONDecoder().decode(Saved.self, from: data),
+    /// 引数はテストで差し替えるためのもの
+    init(file: URL = .applicationSupportDirectory.appending(path: "AnoDentaku/state.json"), travelTime: Duration = .milliseconds(1300)) {
+        self.file = file
+        self.travelTime = travelTime
+        if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode(Saved.self, from: data),
            saved.cards.allSatisfy({ $0.isValid }) {
             calc = Calculator(model: saved.model, module: LibraryModule.all.first { $0.id == saved.module })
             if saved.model == .m58C { calc.restore(saved.memory) }
             cards = saved.cards
         } else {
             // 読めない保存ファイルは上書きせず、別名で残す。
-            let broken = Self.file.deletingLastPathComponent().appending(path: "state-broken-\(Int(Date.now.timeIntervalSince1970)).json")
-            try? FileManager.default.moveItem(at: Self.file, to: broken)
+            let broken = file.deletingLastPathComponent().appending(path: "state-broken-\(Int(Date.now.timeIntervalSince1970)).json")
+            try? FileManager.default.moveItem(at: file, to: broken)
             calc = Calculator(module: .master)
             cards = Card.samples + (1...3).map { _ in Card() }
         }
@@ -67,8 +72,8 @@ final class AppState {
 
     func save() {
         let saved = Saved(model: calc.model, module: calc.module?.id, memory: calc.constantMemory, cards: cards)
-        try? FileManager.default.createDirectory(at: Self.file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? JSONEncoder().encode(saved).write(to: Self.file, options: .atomic)
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(saved).write(to: file, options: .atomic)
     }
 
     private func refresh() {
@@ -168,7 +173,7 @@ final class AppState {
         progress = 0
         try? await Task.sleep(for: .milliseconds(30))
         progress = 1
-        try? await Task.sleep(for: .milliseconds(1300))
+        try? await Task.sleep(for: travelTime)
         passing = nil
         // 通っている間に捨てられたカードは読み書きしない。
         guard let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
@@ -193,19 +198,26 @@ final class AppState {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        // カードは数 KB なので、1 MB を超えるファイルは読まない。
-        guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 1_000_000,
-              let data = try? Data(contentsOf: url), var card = try? JSONDecoder().decode(Card.self, from: data), card.isValid else {
+        if !addCard(from: url) {
             let alert = NSAlert()
             alert.messageText = "カードとして読み込めないファイルです。"
             alert.informativeText = url.lastPathComponent
             alert.runModal()
-            return
+        }
+    }
+
+    /// ファイルのカードを手持ちに加える。カードとして読めなければ false を返す。
+    func addCard(from url: URL) -> Bool {
+        // カードは数 KB なので、1 MB を超えるファイルは読まない。
+        guard let data = try? FileHandle(forReadingFrom: url).read(upToCount: 1_000_001), data.count <= 1_000_000,
+              var card = try? JSONDecoder().decode(Card.self, from: data), card.isValid else {
+            return false
         }
         card.id = UUID()
         cards.append(card)
         selection = card.id
         save()
+        return true
     }
 
     func addBlankCard() {
