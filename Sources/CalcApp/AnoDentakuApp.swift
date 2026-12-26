@@ -48,6 +48,7 @@ struct AnoDentakuApp: App {
                 }
                 .pickerStyle(.inline)
                 Toggle("実機に近い速さで実行", isOn: $state.slow)
+                Toggle("たまにカードを読み損なう", isOn: $state.misreads)
             }
             CommandGroup(replacing: .help) {
                 Button("Ano Dentaku ヘルプ") { openWindow(id: "help") }

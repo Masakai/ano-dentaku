@@ -37,6 +37,8 @@ final class AppState {
 
     var panel = Panel.cards
     var slow = false
+    /// 実機の気まぐれをまねて、たまにカードを読み損なう
+    var misreads = false
     /// 保存や復元がうまくいかなかったことを利用者に知らせる文
     var notice: String?
     @ObservationIgnored private(set) var saveFailed = false
@@ -50,21 +52,28 @@ final class AppState {
         var module: Int?
         var memory: ConstantMemory
         var cards: [Card]
+        /// 1.1.1 までのファイルにはない
+        var misreads: Bool?
     }
 
     private let file: URL
     /// カードがスロットを通り抜けるまでの時間
     private let travelTime: Duration
+    /// 読み損なう割合
+    private let misreadRate: Double
 
     /// 引数はテストで差し替えるためのもの
-    init(file: URL = .applicationSupportDirectory.appending(path: "AnoDentaku/state.json"), travelTime: Duration = .milliseconds(1300)) {
+    init(file: URL = .applicationSupportDirectory.appending(path: "AnoDentaku/state.json"), travelTime: Duration = .milliseconds(1300),
+         misreadRate: Double = 1.0 / 30) {
         self.file = file
         self.travelTime = travelTime
+        self.misreadRate = misreadRate
         if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode(Saved.self, from: data),
            saved.version ?? 1 <= Saved.currentVersion, saved.cards.allSatisfy({ $0.isValid }) {
             calc = Calculator(model: saved.model, module: LibraryModule.all.first { $0.id == saved.module })
             if saved.model == .m58C { calc.restore(saved.memory) }
             cards = saved.cards
+            misreads = saved.misreads ?? false
         } else {
             // 読めない保存ファイルは上書きせず、別名で残す。
             let broken = file.deletingLastPathComponent().appending(path: "state-broken-\(Int(Date.now.timeIntervalSince1970)).json")
@@ -79,7 +88,7 @@ final class AppState {
     }
 
     func save() {
-        let saved = Saved(model: calc.model, module: calc.module?.id, memory: calc.constantMemory, cards: cards)
+        let saved = Saved(model: calc.model, module: calc.module?.id, memory: calc.constantMemory, cards: cards, misreads: misreads)
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(saved).write(to: file, options: .atomic)
@@ -192,7 +201,12 @@ final class AppState {
         passing = nil
         // 通っている間に捨てられたカードは読み書きしない。
         guard let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
-        cards[index] = calc.insert(cards[index], side: side)
+        if misreads, !calc.waitingToWrite, Double.random(in: 0..<1) < misreadRate {
+            // 未記録のカードを通したことにして点滅させる。手持ちのカードとメモリは変わらない。
+            _ = calc.insert(Card(), side: side)
+        } else {
+            cards[index] = calc.insert(cards[index], side: side)
+        }
         windowCard = card.id
         save()
         update()

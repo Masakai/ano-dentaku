@@ -209,7 +209,7 @@ STEPS = [
     ]),
     ('保存とカード', '外から来るデータと、待ち時間をはさむ処理を見ます。', [
         ('カードの読み書きの条件が合っているか',
-         '<a href="#card">判断の図</a>と見比べてください。保護付きの面が、書き写しや強制読み込みで漏れないことも確かめてください。',
+         '<a href="#card">判断の図</a>と見比べてください。メニューの「たまにカードを読み損なう」をオンにすると約30回に1回わざと失敗させますが、初めはオフです。保護付きの面が、書き写しや強制読み込みで漏れないことも確かめてください。',
          [],
          [('CalcCore/CardReader', 'func insert('), ('CalcCore/CardReader', 'func write('), ('CalcCore/CardReader', 'func read(')]),
         ('壊れたファイルや細工したファイルを受け取らないか',
@@ -236,7 +236,8 @@ def cut(path, start):
     hits = [i for i, l in enumerate(lines) if start in l and not l.strip().startswith('//')]
     assert len(hits) == 1, (path, start, hits)
     first = last = hits[0]
-    if lines[first].count('{') != lines[first].count('}'):
+    # 宣言が2行に分かれていると、最初の行には { がない。
+    if '{' not in lines[first] or lines[first].count('{') != lines[first].count('}'):
         indent = re.match(' *', lines[first])[0]
         last = next(i for i in range(first + 1, len(lines)) if re.match(indent + r'\}', lines[i]))
     while lines[first - 1].strip().startswith('//'):

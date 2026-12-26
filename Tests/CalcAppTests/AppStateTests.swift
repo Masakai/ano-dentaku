@@ -128,6 +128,38 @@ import Testing
         #expect(state.passing == nil)
     }
 
+    /// 読み損なうと点滅するだけで、カードもメモリも変わらず、差し込み直せば読めること
+    @Test func misreading() async {
+        let state = AppState(file: file, travelTime: .zero, misreadRate: 1)
+        state.selection = state.cards.first { $0.title == "二次方程式" }!.id
+        let cards = state.cards
+        let memory = state.calc.memory
+        state.misreads = true
+        await state.passCard()
+        #expect(state.display == "0.")
+        #expect(state.flashing)
+        #expect(state.cards == cards)
+        #expect(state.calc.memory == memory)
+        state.misreads = false
+        press(state, "CLR")
+        await state.passCard()
+        #expect(state.display == "1.")
+        #expect(!state.flashing)
+    }
+
+    /// 読み損なう設定でも、書き込みは失敗しないこと。設定は次の起動に引き継ぐこと
+    @Test func misreadingDoesNotAffectWriting() async {
+        let state = AppState(file: file, travelTime: .zero, misreadRate: 1)
+        #expect(!state.misreads)
+        state.misreads = true
+        state.selection = state.cards.last!.id
+        press(state, "1 2nd R/S")
+        await state.passCard()
+        #expect(state.display == "1.")
+        #expect(state.cards.last!.sides[0]?.bank == 1)
+        #expect(makeState().misreads)
+    }
+
     @Test func writingCardIsSaved() async {
         let state = makeState()
         state.selection = state.cards.last!.id
