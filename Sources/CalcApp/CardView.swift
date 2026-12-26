@@ -6,8 +6,11 @@ enum Ink {
     static let plate = Color(red: 0.27, green: 0.20, blue: 0.17)
     static let cream = Color(red: 0.95, green: 0.90, blue: 0.79)
     static let orange = Color(red: 0.85, green: 0.40, blue: 0.16)
+    /// 暗い地と明るい地で読めるようにした、文字用の橙
+    static let lightOrange = Color(red: 0.97, green: 0.60, blue: 0.38)
+    static let darkOrange = Color(red: 0.64, green: 0.25, blue: 0.05)
     static let mustard = Color(red: 0.90, green: 0.68, blue: 0.27)
-    static let olive = Color(red: 0.42, green: 0.44, blue: 0.27)
+    static let olive = Color(red: 0.37, green: 0.39, blue: 0.23)
     static let brown = Color(red: 0.40, green: 0.29, blue: 0.23)
 }
 
@@ -67,7 +70,19 @@ struct CardView: View {
         }
         .clipShape(.rect(cornerRadius: 4))
         .shadow(radius: 2, y: 1)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement()
+        .accessibilityLabel(spokenLabel)
+    }
+
+    /// 読み上げる内容。題名を先に、面の状態と記入欄を後に置く。
+    private var spokenLabel: String {
+        let sides = card.sides.enumerated().map { i, side in
+            "\(i + 1)面は" + (side.map { "バンク\($0.bank)" + ($0.protected ? "、保護付き" : "") } ?? "空")
+        }
+        let names = ["A", "B", "C", "D", "E"]
+        let keys = zip(names, card.labels).map { ($0, $1) } + zip(names, card.labels2).map { ($0 + "ダッシュ", $1) }
+        return ([card.title.isEmpty ? (card.isBlank ? "ブランクカード" : "題名のないカード") : card.title] + sides
+            + keys.filter { !$0.1.isEmpty }.map { "\($0.0)は\($0.1)" }).joined(separator: "、")
     }
 
     private func mark(_ s: Int) -> some View {
@@ -78,6 +93,6 @@ struct CardView: View {
         }
         .font(.system(size: 10, weight: .bold))
         .frame(width: 24)
-        .foregroundStyle(s == side ? Ink.orange : .black.opacity(0.3))
+        .foregroundStyle(s == side ? Ink.darkOrange : .black.opacity(0.6))
     }
 }

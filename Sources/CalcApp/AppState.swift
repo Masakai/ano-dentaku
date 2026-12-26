@@ -234,6 +234,9 @@ final class AppState {
 
     var canPassCard: Bool { acceptsCard && passing == nil }
 
+    /// 差し込むと、記録済みの面を上書きするか。
+    var willOverwrite: Bool { waitingToWrite && selected?.sides[side] != nil }
+
     /// 選んだカードをスロットに通す。通り終わったところで読み書きの結果が表示される。
     func passCard() async {
         guard canPassCard, let card = selected else { return }

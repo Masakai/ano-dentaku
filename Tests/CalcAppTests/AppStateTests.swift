@@ -55,6 +55,24 @@ import Testing
         #expect(second.cards == first.cards)
     }
 
+    /// 保存先のフォルダがまだない初回でも保存できること
+    @Test func savesWithoutFolder() throws {
+        try FileManager.default.removeItem(at: folder)
+        makeState().save()
+        #expect(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    /// 取り込んだカードと捨てたカードが、終了を待たずに保存されること
+    @Test func cardChangesAreSavedAtOnce() throws {
+        let state = makeState()
+        state.discardSelected()
+        #expect(makeState().cards.count == state.cards.count)
+        let url = folder.appending(path: "card.json")
+        try JSONEncoder().encode(Card.samples[0]).write(to: url)
+        #expect(state.addCard(from: url))
+        #expect(makeState().cards.count == state.cards.count)
+    }
+
     /// 読めない保存ファイルは別名で残り、初期状態で始まること
     @Test func brokenFileIsKept() throws {
         try Data("{broken".utf8).write(to: file)
@@ -114,7 +132,10 @@ import Testing
         let first = makeState()
         first.cards[0].labels = []
         first.save()
-        #expect(makeState().cards.allSatisfy { $0.isValid })
+        let second = makeState()
+        #expect(second.cards.count == Card.samples.count + 3)
+        #expect(second.cards.allSatisfy { $0.isValid })
+        #expect(second.notice?.contains("state-broken-") == true)
     }
 
     /// 58C のメモリやモジュールの番号がおかしい保存ファイルも、黙って捨てずに残すこと
@@ -336,5 +357,68 @@ import Testing
         state.select(program: 16)
         #expect(state.program == 16)
         #expect(state.windowLabel?.title.hasPrefix("16") == true)
+    }
+
+    // MARK: 実行
+
+    /// 上書きの確認は、書き込み待ちで、選んだ面に記録があるときだけ出すこと
+    @Test func overwriteIsNoticed() {
+        let state = makeState()
+        #expect(!state.willOverwrite)
+        press(state, "1 2nd R/S")
+        #expect(state.willOverwrite)
+        state.selection = state.cards.last!.id
+        #expect(!state.willOverwrite)
+    }
+
+    @Test func runsAgainAfterStop() async {
+        let state = makeState()
+        press(state, "LRN + 1 = R/S RST LRN RST R/S")
+        await wait { state.display == "1." }
+        // 1回目の実行の後始末が終わってから、もう一度動かす。
+        try? await Task.sleep(for: .milliseconds(50))
+        press(state, "R/S")
+        await wait { state.display == "2." }
+    }
+
+    @Test func resumesAfterWritingCard() async {
+        let state = makeState()
+        state.selection = state.cards.last!.id
+        press(state, "LRN 1 2nd R/S + 1 = R/S LRN RST R/S")
+        await wait { state.waitingToWrite }
+        await state.passCard()
+        await wait { state.display == "2." }
+    }
+
+    @Test func slowModeIsSlow() async {
+        let state = makeState()
+        state.slow = true
+        press(state, "LRN + 1 = RST LRN RST R/S")
+        try? await Task.sleep(for: .milliseconds(300))
+        press(state, "R/S")
+        #expect(state.calc.value < 20)
+    }
+
+    @Test func powerOffRemovesCardFromWindow() async {
+        let state = makeState()
+        await state.passCard()
+        #expect(state.windowLabel != nil)
+        state.togglePower()
+        state.togglePower()
+        #expect(state.windowLabel == nil)
+    }
+
+    @Test func traceButtonShowsItsState() {
+        let state = makeState()
+        state.trace(true)
+        #expect(state.tracing)
+    }
+
+    @Test func printButtonDoesNotEnterProgram() {
+        let state = makeState()
+        press(state, "LRN")
+        let memory = state.calc.memory
+        state.printDisplay()
+        #expect(state.calc.memory == memory)
     }
 }

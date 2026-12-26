@@ -37,6 +37,7 @@ struct ContentView: View {
 struct CardPanel: View {
     @Environment(AppState.self) private var state
     @State private var confirmingDiscard = false
+    @State private var confirmingOverwrite = false
 
     var body: some View {
         @Bindable var state = state
@@ -51,6 +52,7 @@ struct CardPanel: View {
                             .opacity(card.id == state.passing?.id ? 0.3 : 1)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(card.id == state.selection ? .isSelected : [])
                 }
             }
             .frame(maxWidth: .infinity)
@@ -80,16 +82,22 @@ struct CardPanel: View {
             }
             .pickerStyle(.segmented)
             .fixedSize()
+            .accessibilityLabel("読ませる面")
             .disabled(state.passing != nil)
             Button(state.waitingToWrite ? "差し込んで書き込む" : "差し込んで読み込む", systemImage: "arrow.left.to.line") {
-                Task { await state.passCard() }
+                if state.willOverwrite { confirmingOverwrite = true } else { Task { await state.passCard() } }
             }
             .buttonStyle(.borderedProminent)
             .disabled(!state.canPassCard || state.selected == nil)
             .accessibilityIdentifier("insertCard")
+            .confirmationDialog("記録済みの面に上書きしますか？", isPresented: $confirmingOverwrite) {
+                Button("上書きする", role: .destructive) { Task { await state.passCard() } }
+            } message: {
+                Text("前の記録は元に戻せません。")
+            }
         }
         Text(state.model == .m59
-             ? "読み込み：CLR を押して差し込む。書き込み：バンク番号（1〜4）2nd Write の後に差し込む。"
+             ? "読み込み：CLR を押して差し込む。書き込み：バンク番号（1〜4）2nd Write の後に差し込む。\n電源を切るかアプリを終了すると本体のメモリは消えるので、残すものはカードに書く。"
              : "Ano Dentaku 58C にはカードリーダーがありません。")
             .font(.caption).foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,7 +114,7 @@ struct CardEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            TextField("題名", text: $card.title)
+            TextField("題名", text: $card.title).accessibilityLabel("題名")
             Grid(horizontalSpacing: 4, verticalSpacing: 4) {
                 fields($card.labels2, "'")
                 fields($card.labels, "")
@@ -122,7 +130,10 @@ struct CardEditor: View {
 
     private func fields(_ texts: Binding<[String]>, _ mark: String) -> some View {
         GridRow {
-            ForEach(0..<5, id: \.self) { i in TextField(["A", "B", "C", "D", "E"][i] + mark, text: texts[i]) }
+            ForEach(0..<5, id: \.self) { i in
+                let key = ["A", "B", "C", "D", "E"][i] + mark
+                TextField(key, text: texts[i]).accessibilityLabel("\(key) の記入欄")
+            }
         }
     }
 }
@@ -175,6 +186,7 @@ struct PrinterPanel: View {
         HStack {
             Toggle("つなぐ", isOn: Binding(get: { state.printerAttached }, set: { state.attachPrinter($0) }))
                 .toggleStyle(.switch)
+                .accessibilityLabel("プリンターをつなぐ")
             Spacer()
             Button("コピー") { state.copyTape() }.disabled(state.tape.isEmpty)
             Button("紙を切る") { state.cutTape() }.disabled(state.tape.isEmpty)
