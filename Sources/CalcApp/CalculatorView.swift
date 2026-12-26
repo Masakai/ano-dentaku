@@ -24,7 +24,7 @@ struct CalculatorView: View {
         }
         // カードが左右に出入りする余白
         .padding(.horizontal, 60)
-        .padding(.vertical, 18)
+        .frame(maxHeight: .infinity)
         .clipped()
         .focusable()
         .focusEffectDisabled()

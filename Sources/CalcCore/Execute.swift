@@ -121,7 +121,7 @@ extension Calculator {
         // 特殊機能と周辺機器
         case 69: if let n = next() { special(n) }
         case 84: if let n = indirect() { special(n) }
-        case 99: printLine(format.string(x) + (error ? " ?" : ""))
+        case 99: printLine(printed(x) + (error ? " ?" : ""))
         case 98: printLine("")
         case 90: inv ? listRegisters() : listProgram()
         case 96:
@@ -518,7 +518,7 @@ extension Calculator {
         case 0: for i in 4...7 { hir[i] = .zero }
         case 1...4: hir[3 + n] = Num(x.magnitude.int % 10_000_000_000)
         case 5: printLine((4...7).map { text(hir[$0]) }.joined())
-        case 6: printLine(format.string(x).padding(toLength: 16, withPad: " ", startingAt: 0) + text(hir[7]).suffix(4))
+        case 6: printLine(printed(x) + "  " + text(hir[7]).suffix(4))
         case 7:
             guard (0..<20).contains(x.int) else { error = true; return }
             printLine(String(repeating: " ", count: x.int) + "*")
@@ -578,6 +578,12 @@ extension Calculator {
         }.joined()
     }
 
+    /// 数値は左から14桁の欄に右詰めで印字する。
+    private func printed(_ v: Num) -> String {
+        let s = format.string(v)
+        return String(repeating: " ", count: max(0, 14 - s.count)) + s
+    }
+
     private func printLine(_ s: String) {
         guard printerAttached else { return }
         tape.append(s)
@@ -594,7 +600,7 @@ extension Calculator {
 
     private func listRegisters() {
         for i in max(x.int, 0)..<max(registerCount, max(x.int, 0)) {
-            printLine(format.string(readRegister(i)).padding(toLength: 15, withPad: " ", startingAt: 0) + String(format: "%02d", i))
+            printLine(printed(readRegister(i)) + " " + String(format: "%02d", i))
         }
         running = false
     }

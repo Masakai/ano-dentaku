@@ -38,7 +38,7 @@ struct SampleCardTests {
         let c = load("九九の印字")
         c.keys("7 A")
         #expect(c.tape.count == 10)
-        #expect(c.tape[8].contains("63."))
+        #expect(c.tape[8] == "           63.")
     }
 
     @Test func dataCard() {

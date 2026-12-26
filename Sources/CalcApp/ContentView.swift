@@ -106,7 +106,10 @@ struct CardEditor: View {
                 fields($card.labels2, "'")
                 fields($card.labels, "")
             }
-            TextField("メモ", text: $card.note, axis: .vertical).lineLimit(3...5)
+            TextEditor(text: $card.note)
+                .frame(height: 74)
+                .overlay(RoundedRectangle(cornerRadius: 5).stroke(.separator))
+                .accessibilityLabel("メモ")
         }
         .textFieldStyle(.roundedBorder)
         .font(.caption)

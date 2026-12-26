@@ -23,7 +23,7 @@ struct LEDView: View {
     }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.25)) { context in
+        TimelineView(.animation(minimumInterval: 0.25, paused: !flashing)) { context in
             let dark = flashing && Int(context.date.timeIntervalSinceReferenceDate * 4) % 2 == 0
             Canvas { g, size in
                 guard !dark else { return }
