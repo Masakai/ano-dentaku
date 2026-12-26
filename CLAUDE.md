@@ -9,6 +9,7 @@ swift build                    # ビルド
 swift test                     # 全テスト（コミット前に必ず通す）
 bash scripts/build-app.sh      # build/ に .app を作る
 swift scripts/make-icon.swift  # アイコンを描き直す
+python3 scripts/make-review.py # レビューガイドを作り直す（Sources を変えたら必ず）
 ```
 
 ## 構成

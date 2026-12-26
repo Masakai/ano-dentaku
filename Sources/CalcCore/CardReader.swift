@@ -4,9 +4,8 @@ extension Calculator {
     /// カードの片面をスロットに通す。書き込んだ場合は内容の変わったカードを返す。
     /// 読み書きの可否は表示中の数で決まる（docs/01-仕様.md「磁気カード」）。
     public func insert(_ card: Card, side: Int) -> Card {
-        guard isOn, !running, !learning, model.hasCardReader else { return card }
-        let writing = cardWait == .write
-        cardWait = nil
+        guard mode == .ready || waitingForCard, model.hasCardReader else { return card }
+        let writing = waitingToWrite
         finishEntry()
         var result = card
         if error || !(format.fix ?? 0 == 0) {
@@ -16,8 +15,7 @@ extension Calculator {
         } else {
             read(card.sides[side])
         }
-        if resumeAfterCard { running = true }
-        resumeAfterCard = false
+        if case .waitingForCard(_, resumes: true) = mode { mode = .running } else { mode = .ready }
         return result
     }
 

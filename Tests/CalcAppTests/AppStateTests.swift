@@ -63,6 +63,51 @@ import Testing
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
         #expect(names.count == 1)
         #expect(names[0].hasPrefix("state-broken-"))
+        #expect(state.notice?.contains(names[0]) == true)
+    }
+
+    /// 版番号のない 1.1.1 までの保存ファイルを読めること
+    @Test func fileWithoutVersionIsRead() throws {
+        let steps = [String](repeating: "0", count: 480).joined(separator: ",")
+        try Data(#"{"model":"m58C","module":2,"memory":{"steps":[\#(steps)],"partition":4,"fix":3},"cards":[]}"#.utf8).write(to: file)
+        let state = makeState()
+        #expect(state.model == .m58C)
+        #expect(state.moduleID == 2)
+        #expect(state.display == "0.000")
+        #expect(state.notice == nil)
+    }
+
+    /// 新しい版のアプリが書いた、意味の分からない保存ファイルは読まずに残すこと
+    @Test func fileFromNewerVersionIsKept() throws {
+        let first = makeState()
+        first.change(model: .m58C)
+        first.save()
+        let text = try String(contentsOf: file, encoding: .utf8)
+        #expect(text.contains(#""version":1"#))
+        try text.replacing(#""version":1"#, with: #""version":2"#).write(to: file, atomically: true, encoding: .utf8)
+        let state = makeState()
+        #expect(state.model == .m59)
+        #expect(state.notice != nil)
+    }
+
+    /// 保存に失敗したことを1回だけ知らせ、直った後にまた失敗したら改めて知らせること
+    @Test func saveFailureIsReported() throws {
+        let state = makeState()
+        #expect(state.notice == nil)
+        // 保存先と同じ名前のフォルダを置いて、書けなくする。
+        try FileManager.default.createDirectory(at: file.appending(path: "x"), withIntermediateDirectories: true)
+        state.save()
+        #expect(state.notice?.hasPrefix("カードと設定を保存できませんでした") == true)
+        state.notice = nil
+        state.save()
+        #expect(state.notice == nil)
+        try FileManager.default.removeItem(at: file)
+        state.save()
+        #expect(makeState().notice == nil)
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.createDirectory(at: file.appending(path: "x"), withIntermediateDirectories: true)
+        state.save()
+        #expect(state.notice != nil)
     }
 
     @Test func malformedCardInFileIsRejected() {
@@ -81,6 +126,38 @@ import Testing
         #expect(state.display == "1.")
         #expect(state.windowLabel?.title == "二次方程式")
         #expect(state.passing == nil)
+    }
+
+    /// 読み損なうと点滅するだけで、カードもメモリも変わらず、差し込み直せば読めること
+    @Test func misreading() async {
+        let state = AppState(file: file, travelTime: .zero, misreadRate: 1)
+        state.selection = state.cards.first { $0.title == "二次方程式" }!.id
+        let cards = state.cards
+        let memory = state.calc.memory
+        state.misreads = true
+        await state.passCard()
+        #expect(state.display == "0.")
+        #expect(state.flashing)
+        #expect(state.cards == cards)
+        #expect(state.calc.memory == memory)
+        state.misreads = false
+        press(state, "CLR")
+        await state.passCard()
+        #expect(state.display == "1.")
+        #expect(!state.flashing)
+    }
+
+    /// 読み損なう設定でも、書き込みは失敗しないこと。設定は次の起動に引き継ぐこと
+    @Test func misreadingDoesNotAffectWriting() async {
+        let state = AppState(file: file, travelTime: .zero, misreadRate: 1)
+        #expect(!state.misreads)
+        state.misreads = true
+        state.selection = state.cards.last!.id
+        press(state, "1 2nd R/S")
+        await state.passCard()
+        #expect(state.display == "1.")
+        #expect(state.cards.last!.sides[0]?.bank == 1)
+        #expect(makeState().misreads)
     }
 
     @Test func writingCardIsSaved() async {

@@ -13,6 +13,12 @@ struct AnoDentakuApp: App {
                 .navigationTitle(state.model == .m59 ? "Ano Dentaku 59" : "Ano Dentaku 58C")
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
                     state.save()
+                    guard state.saveFailed else { return }
+                    state.notice = nil
+                    let alert = NSAlert()
+                    alert.messageText = "カードと設定を保存できませんでした。"
+                    alert.informativeText = "前回保存した後の変更は残りません。"
+                    alert.runModal()
                 }
                 // 強制終了に備え、ほかのアプリに移ったときにも保存する。
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
@@ -42,6 +48,7 @@ struct AnoDentakuApp: App {
                 }
                 .pickerStyle(.inline)
                 Toggle("実機に近い速さで実行", isOn: $state.slow)
+                Toggle("たまにカードを読み損なう", isOn: $state.misreads)
             }
             CommandGroup(replacing: .help) {
                 Button("Ano Dentaku ヘルプ") { openWindow(id: "help") }

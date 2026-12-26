@@ -54,11 +54,21 @@ public final class Calculator {
 
     struct Position: Equatable { var program: Int; var step: Int }
 
-    enum CardWait { case read, write }
+    /// 計算機の状態。1つの値で持ち、実行中かつ書き込み中のような重なりが起きないようにする。
+    enum Mode: Equatable {
+        case off
+        /// キー入力を待つ
+        case ready
+        /// LRN でプログラムを書き込む
+        case learning
+        case running
+        /// カードが差し込まれるのを待つ。resumes なら、差し込んだ後にプログラムを続ける。
+        case waitingForCard(writing: Bool, resumes: Bool)
+    }
 
     public private(set) var model: Model
     public private(set) var module: LibraryModule?
-    public private(set) var isOn = true
+    var mode = Mode.ready
 
     // 計算
     var x = Num.zero
@@ -85,8 +95,6 @@ public final class Calculator {
     public internal(set) var partition: Int
     public internal(set) var flags = [Bool](repeating: false, count: 10)
     public internal(set) var protected = false
-    public private(set) var learning = false
-    public internal(set) var running = false
     public internal(set) var program = 0
     public internal(set) var pc = 0
     var calls: [Position] = []
@@ -95,8 +103,6 @@ public final class Calculator {
     public var pauseRequested = false
 
     // 周辺機器
-    var cardWait: CardWait?
-    var resumeAfterCard = false
     public var printerAttached = true
     public internal(set) var tape: [String] = []
 
@@ -111,8 +117,11 @@ public final class Calculator {
 
     public var registerCount: Int { partition * 10 }
     public var programSteps: Int { memory.count - partition * 80 }
-    public var waitingForCard: Bool { cardWait != nil }
-    public var waitingToWrite: Bool { cardWait == .write }
+    public var isOn: Bool { mode != .off }
+    public var learning: Bool { mode == .learning }
+    public var running: Bool { mode == .running }
+    public var waitingForCard: Bool { if case .waitingForCard = mode { true } else { false } }
+    public var waitingToWrite: Bool { if case .waitingForCard(writing: true, _) = mode { true } else { false } }
     public var value: Double { x.double }
 
     /// LED に出す文字列。実行中とカード待ちは空白で、実行中だけ左端に "[" が薄く灯る。Pause の間は表示レジスタを見せる。
@@ -149,10 +158,7 @@ public final class Calculator {
     // MARK: 電源と構成
 
     public func powerOff() {
-        isOn = false
-        running = false
-        learning = false
-        cardWait = nil
+        mode = .off
     }
 
     /// 電源を入れる。59 は全消去、58C はメモリ・区分・Fix を保つ。
@@ -160,7 +166,7 @@ public final class Calculator {
         let kept = constantMemory
         reset()
         if model == .m58C { restore(kept) }
-        isOn = true
+        mode = .ready
     }
 
     private func reset() {
@@ -170,8 +176,7 @@ public final class Calculator {
         error = false; format = fresh.format; angle = .deg
         second = false; inverse = false; operands = []; digits = ""; codes = []; immediate = nil
         memory = fresh.memory; partition = fresh.partition; flags = fresh.flags; protected = false
-        learning = false; running = false; program = 0; pc = 0; calls = []; pendingProgram = nil
-        cardWait = nil; resumeAfterCard = false
+        program = 0; pc = 0; calls = []; pendingProgram = nil
     }
 
     public var constantMemory: ConstantMemory {
@@ -190,6 +195,7 @@ public final class Calculator {
     public func changeModel(_ m: Model) {
         model = m
         reset()
+        if isOn { mode = .ready }
     }
 
     /// モジュールは実機と同じく電源を切ってから差し替えるため、実行状態も初期化する。
@@ -206,12 +212,12 @@ public final class Calculator {
     public func press(_ key: Key) {
         guard isOn else { return }
         if running {
-            if key.code == 91 || key.code == 81 { running = false }
+            if key.code == 91 || key.code == 81 { stop() }
             if key.code == 81 { resetPointer() }
             return
         }
         if waitingForCard {
-            if key.code == 91 { cardWait = nil; resumeAfterCard = false }
+            if key.code == 91 { mode = .ready }
             return
         }
         if key.label == "2nd" { second.toggle(); return }
@@ -253,7 +259,7 @@ public final class Calculator {
         memory[pc] = UInt8(code)
         pc += 1
         // 最後の番地まで埋まると自動で計算モードに戻る。
-        if pc >= programSteps { learning = false; pc = 0; operands = []; digits = "" }
+        if pc >= programSteps { mode = .ready; pc = 0; operands = []; digits = "" }
     }
 
     private func replaceLast(_ code: Int) {
@@ -330,7 +336,7 @@ public final class Calculator {
 
     private func learn(_ code: Int) {
         switch code {
-        case 31: learning = false
+        case 31: mode = .ready
         case 41: pc = min(pc + 1, programSteps - 1)
         case 51: pc = max(pc - 1, 0)
         case 46:
@@ -359,18 +365,20 @@ public final class Calculator {
             guard !protected, programSteps > 0 else { error = true; return }
             finishEntry()
             pc = min(pc, programSteps - 1)
-            learning = true
+            mode = .learning
             inverse = false
         case 41:
             // 実機と違い、オペランドを含めた1命令を1回で実行する。
             guard !protected, program == 0 else { return }
-            running = true
+            mode = .running
             step()
-            running = false
+            stop()
+            // カード待ちに入っても、差し込んだ後に続きを実行しない。
+            if waitingForCard { mode = .waitingForCard(writing: waitingToWrite, resumes: false) }
         case 51, 46, 56, 40, 66: break
         case 91:
             finishEntry()
-            running = true
+            mode = .running
         case 81: resetPointer()
         case 29:
             for i in 0..<programSteps { memory[i] = 0 }
@@ -403,6 +411,11 @@ public final class Calculator {
 
     // MARK: 実行
 
+    /// プログラムを止める。カード待ちに移った後なら何もしない。
+    func stop() {
+        if running { mode = .ready }
+    }
+
     /// 実行中のプログラムを最大 limit 命令進める。Pause で一度戻る。
     public func run(limit: Int = .max) {
         var n = 0
@@ -423,7 +436,7 @@ public final class Calculator {
         if immediate != nil { return immediate!.isEmpty ? nil : immediate!.removeFirst() }
         guard let c = currentCode else {
             error = true
-            running = false
+            stop()
             return nil
         }
         pc += 1
@@ -433,6 +446,6 @@ public final class Calculator {
     private func step() {
         guard let op = next() else { return }
         execute(op)
-        if error, flags[8] { running = false }
+        if error, flags[8] { stop() }
     }
 }

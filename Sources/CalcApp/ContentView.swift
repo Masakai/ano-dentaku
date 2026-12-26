@@ -27,6 +27,10 @@ struct ContentView: View {
         }
         .frame(height: 790)
         .background(Color(red: 0.72, green: 0.63, blue: 0.48))
+        .alert("お知らせ", isPresented: Binding(get: { state.notice != nil }, set: { if !$0 { state.notice = nil } })) {
+        } message: {
+            Text(state.notice ?? "")
+        }
     }
 }
 

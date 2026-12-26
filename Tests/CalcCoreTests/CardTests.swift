@@ -87,6 +87,47 @@ struct CardTests {
         #expect(c.shownText == "42.")
     }
 
+    @Test func writeInsideProgramResumes() {
+        let c = Calculator()
+        c.keys("LRN Lbl A 1 Write + 1 = rs LRN A")
+        #expect(c.waitingToWrite)
+        #expect(c.insert(Card(), side: 0).sides[0]?.bank == 1)
+        #expect(c.running)
+        c.run()
+        #expect(c.shownText == "2.")
+    }
+
+    @Test func waitingCanBeCancelled() {
+        let c = Calculator()
+        c.keys("LRN Lbl A 1 Write + 1 = rs LRN A 5")
+        #expect(c.waitingForCard)
+        c.keys("rs")
+        #expect(!c.waitingForCard)
+        #expect(!c.running)
+        #expect(c.shownText == "1.")
+    }
+
+    /// SST で1命令ずつ進めているときは、カードを差し込んでも続きを実行しないこと
+    @Test func singleStepOverWrite() {
+        let c = Calculator()
+        c.keys("LRN 1 Write 9 9 LRN RST SST SST")
+        #expect(c.waitingToWrite)
+        _ = c.insert(Card(), side: 0)
+        #expect(!c.running)
+        #expect(c.shownText == "1.")
+    }
+
+    @Test(arguments: ["CLR", "LRN", "1 Write", "LRN Lbl A GTO A LRN"]) func powerOffFromAnyState(_ keys: String) {
+        let c = Calculator()
+        c.keys(keys)
+        if keys.contains("GTO") { c.press(Key.rows[0][0]) }
+        c.powerOff()
+        #expect(c.display == "")
+        #expect(!c.running && !c.learning && !c.waitingForCard)
+        c.powerOn()
+        #expect(c.shownText == "0.")
+    }
+
     @Test func validity() {
         #expect(Card.samples.allSatisfy { $0.isValid })
         #expect(Card().isValid)
