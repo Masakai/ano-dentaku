@@ -33,5 +33,13 @@ public struct Card: Codable, Identifiable, Equatable, Sendable {
         self.note = note
     }
 
+    /// 外から取り込んだカードが、読み書きできる形になっているか
+    public var isValid: Bool {
+        labels.count == 5 && labels2.count == 5 && sides.count == 2 && sides.compactMap { $0 }.allSatisfy {
+            (1...4).contains($0.bank) && (0...Model.m59.maxPartition).contains($0.partition)
+                && $0.steps.count == 240 && $0.steps.allSatisfy { $0 < 100 }
+        }
+    }
+
     public var isBlank: Bool { sides[0] == nil && sides[1] == nil }
 }

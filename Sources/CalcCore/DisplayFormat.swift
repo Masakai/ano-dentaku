@@ -70,6 +70,14 @@ public struct DisplayFormat: Codable, Equatable, Sendable {
     }
 }
 
+/// LED の文字列を、ほかのアプリに貼り付けられる数の表記にする。例：「9.64 04」は 9.64e04
+public func plainNumber(_ display: String) -> String {
+    func trimmed(_ s: Substring) -> String { String(s.hasSuffix(".") ? s.dropLast() : s) }
+    let tail = display.suffix(3)
+    guard display.count > 3, let sign = tail.first, sign == " " || sign == "-" else { return trimmed(display[...]) }
+    return trimmed(display.dropLast(3)) + "e" + (sign == "-" ? "-" : "") + tail.dropFirst()
+}
+
 /// 指数部3文字
 func exponentField(_ e: Int) -> String {
     (e < 0 ? "-" : " ") + String(format: "%02d", abs(e))

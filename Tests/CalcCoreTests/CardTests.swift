@@ -86,4 +86,17 @@ struct CardTests {
         c.run()
         #expect(c.shownText == "42.")
     }
+
+    @Test func validity() {
+        #expect(Card.samples.allSatisfy { $0.isValid })
+        #expect(Card().isValid)
+        var card = recorded()
+        card.sides[0]?.steps.removeLast()
+        #expect(!card.isValid)
+        card = recorded()
+        card.sides[0]?.bank = 5
+        #expect(!card.isValid)
+        card = Card(labels: ["A"])
+        #expect(!card.isValid)
+    }
 }
