@@ -128,7 +128,7 @@ extension Calculator {
         // 特殊機能と周辺機器
         case 69: if let n = next() { special(n) }
         case 84: if let n = indirect() { special(n) }
-        case 99: printLine(printed(x) + (error ? " ?" : ""))
+        case 99: if !tracesNow { printLine(printed(x) + (error ? " ?" : "")) }
         case 98: printLine("")
         case 90: inv ? listRegisters() : listProgram()
         case 96:
@@ -405,8 +405,11 @@ extension Calculator {
         return .label(c)
     }
 
-    private func branch(_ taken: Bool) {
-        if let a = readAddress(), taken { jump(a) }
+    private func branch(_ taken: Bool, marked: Bool = true) {
+        guard let a = readAddress(), taken else { return }
+        // 58C のトレースは、x=t、x≥t、If flg で飛んだことを印で示す。Dsz には付かない（PP VI-6）。
+        if marked, model == .m58C, tracesNow { printLine(String(repeating: " ", count: 18) + "▲") }
+        jump(a)
     }
 
     func codeList(_ p: Int) -> [UInt8] {
@@ -474,7 +477,7 @@ extension Calculator {
         // 大きさを1減らす。0 をまたいだら 0 とみなす。
         if r.isZero || v.isZero || r.isNegative != v.isNegative { r = .zero }
         writeRegister(n, r)
-        branch(inv == r.isZero)
+        branch(inv == r.isZero, marked: false)
     }
 
     private func select(_ n: Int) {
@@ -549,7 +552,7 @@ extension Calculator {
         case 0: for i in 4...7 { hir[i] = .zero }
         case 1...4: hir[3 + n] = Num(x.magnitude.int % 10_000_000_000)
         case 5: printLine((4...7).map { text(hir[$0]) }.joined())
-        case 6: printLine(printed(x) + "  " + text(hir[7]).suffix(4))
+        case 6: printLine(printed(x) + " " + text(hir[7]).suffix(4))
         case 7:
             guard (0..<20).contains(x.int) else { error = true; return }
             printLine(String(repeating: " ", count: x.int) + "*")
@@ -598,7 +601,7 @@ extension Calculator {
 
     // MARK: 印字
 
-    static let characters = Array(" 0123456789ABCDE-FGHIJKLMNOPQRST.UVWXYZ+×*√πe(),↑%⇄/='ˣx̄²?÷!‖Δ∏Σ")
+    static let characters = Array(" 0123456789ABCDE-FGHIJKLMNOPQRST.UVWXYZ+×*√πe(),↑%≷/='ˣx̄²?÷!ⅡΔΠΣ")
 
     /// 2桁ずつの文字コード（各桁 0〜7）を5文字にする。保留中の演算と場所を共有するので、負の数もありうる。
     private func text(_ v: Num) -> String {
@@ -609,13 +612,20 @@ extension Calculator {
         }.joined()
     }
 
-    /// 数値は左から14桁の欄に右詰めで印字する。
+    /// 数値は左の15桁に印字する。仮数の右端を12桁目にそろえ、指数はその右の3桁に出す（PP VI-4）。
     private func printed(_ v: Num) -> String {
         let s = format.string(v)
-        return String(repeating: " ", count: max(0, 14 - s.count)) + s
+        let hasExponent = !s.suffix(3).contains(".") && [" ", "-"].contains(s.suffix(3).first)
+        let width = hasExponent ? 15 : 12
+        return (String(repeating: " ", count: max(0, width - s.count)) + s).padding(toLength: 15, withPad: " ", startingAt: 0)
     }
 
-    private func printLine(_ s: String) {
+    /// プログラムの1ステップ。番地は7桁目、コードは12桁目、記号は15桁目から印字する（PP VI-4）。
+    private func printStep(_ i: Int) {
+        printLine(String(format: "      %03d  %02d ", i, Int(memory[i])) + symbolField(Int(memory[i])))
+    }
+
+    func printLine(_ s: String) {
         guard printerAttached else { return }
         tape.append(s)
         if tape.count > 2000 { tape.removeFirst(tape.count - 2000) }
@@ -624,22 +634,77 @@ extension Calculator {
     private func listProgram() {
         guard !protected, program == 0 else { return }
         for i in pc..<max(pc, programSteps) {
-            printLine(String(format: "%03d  %02d  ", i, Int(memory[i])) + mnemonic(Int(memory[i])))
+            printStep(i)
         }
         stop()
     }
 
     private func listRegisters() {
         for i in max(x.int, 0)..<max(registerCount, max(x.int, 0)) {
-            printLine(printed(readRegister(i)) + " " + String(format: "%02d", i))
+            printLine(printed(readRegister(i)) + String(format: "   %02d", i))
         }
         stop()
     }
 
     private func listLabels() {
-        guard !protected else { return }
+        guard !protected, program == 0 else { return }
         for i in pc..<max(pc, programSteps - 1) where memory[i] == 76 {
-            printLine(String(format: "%03d  %02d  ", i + 1, Int(memory[i + 1])) + mnemonic(Int(memory[i + 1])))
+            printStep(i + 1)
+        }
+    }
+
+    // MARK: トレース
+
+    /// 今の命令をトレースするか。フラグ 9 はプログラムの計算だけに効く（PP IV-65、D-1）。
+    /// 保護したプログラム（PP VII-4）と、ライブラリの中の命令（ML 4ページ）は印字しない。
+    var tracesNow: Bool {
+        printerAttached && (tracing || flags[9] && running) && !(running && (protected || program != 0))
+    }
+
+    /// 表示中の数と一緒に記号を印字する命令
+    private static let valueCodes = Set([23, 28, 30, 32, 33, 34, 35, 37, 38, 39, 42, 44, 45, 48, 49, 50, 54, 55, 59, 63, 64, 65, 67, 69,
+                                         72, 74, 75, 77, 78, 84, 85, 88, 94, 95, 99])
+    /// 同じ数になっても結果を印字する命令。ほかの命令は、表示が変わったときだけ印字する。
+    private static let resultCodes = Set([23, 28, 30, 32, 33, 34, 35, 37, 38, 39, 43, 48, 50, 54, 59, 63, 73, 78, 79, 88, 89, 95])
+
+    /// 命令を実行する。トレース中は、使う数と記号、続く番号、新しくできた数の順に印字する（PP VI-5）。
+    func traceAndExecute(_ op: Int) {
+        // 置数の途中は印字せず、続く命令と一緒に数を出す。Adv は空行だけを出す。
+        let isEntry = op < 10 || [93, 52, 22, 27, 24, 98].contains(op) || op == 94 && entry != nil
+        guard tracesNow, !isEntry else { execute(op); return }
+        if !Self.entryCodes.contains(op) { finishEntry() }
+        let before = x, hadError = error
+        traceLine(op, value: Self.valueCodes.contains(op) ? x : nil)
+        let operand = operandText(op)
+        if !operand.isEmpty { printLine(String(repeating: " ", count: 17) + operand) }
+        execute(op)
+        if Self.resultCodes.contains(op) || x != before || error && !hadError { printLine(printed(x) + (error ? " ?" : "")) }
+    }
+
+    /// 記号は18桁目から、INV の付いた命令の I は17桁目に印字する。
+    func traceLine(_ op: Int, value: Num?) {
+        let blank = String(repeating: " ", count: 15)
+        printLine((value.map(printed) ?? blank) + (value != nil && error ? "?" : " ") + (inverse ? "I" : " ") + symbolField(op))
+    }
+
+    /// 命令に続く番号や番地を、実行の前に読む。
+    private func operandText(_ op: Int) -> String {
+        let codes = (immediate ?? codeList(program).dropFirst(pc).prefix(4).map(Int.init))
+        guard let first = codes.first else { return "" }
+        func two(_ i: Int) -> String { codes.count > i ? String(format: "%02d", codes[i]) : "" }
+        func address(_ i: Int) -> String {
+            guard codes.count > i else { return "" }
+            if codes[i] == 40 { return "*" + two(i + 1) }
+            return codes[i] < 10 ? "\(codes[i])" + two(i + 1) : symbolField(codes[i])
+        }
+        switch op {
+        case 42, 43, 44, 48, 49, 36, 69, 82, 72, 73, 74, 63, 64, 62, 84, 83: return two(0)
+        case 86: return first == 40 ? "*" + two(1) : "\(first)"
+        case 58: return inverse ? "" : first == 40 ? "*" + two(1) : "\(first)"
+        case 71 where inverse: return ""
+        case 61, 71, 67, 77, 76: return address(0)
+        case 97, 87: return first == 40 ? "*" + two(1) : "\(first)"
+        default: return ""
         }
     }
 }

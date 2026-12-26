@@ -309,6 +309,28 @@ import Testing
         #expect(!state.calc.pauseRequested)
     }
 
+    /// 印字に使う文字のすべてに字形があること
+    @Test func everyCharacterHasGlyph() {
+        for c in Calculator.characters where c != " " { #expect(glyphs[c]?.count == 7, "\(c)") }
+        for code in 0..<100 {
+            for c in symbolField(code) where c != " " { #expect(glyphs[c] != nil, "\(code) \(c)") }
+        }
+    }
+
+    /// PRINT は 2nd Prt、ADV は空行。つないでいなければ印字せず、次の起動に引き継ぐこと
+    @Test func printerButtons() {
+        let state = makeState()
+        press(state, "5 2nd")
+        state.printDisplay()
+        state.advancePaper()
+        #expect(state.tape == ["          5.   ", ""])
+        state.attachPrinter(false)
+        state.printDisplay()
+        #expect(state.tape.count == 2)
+        state.save()
+        #expect(!makeState().printerAttached)
+    }
+
     @Test func selectingLibraryProgram() {
         let state = makeState()
         state.select(program: 16)

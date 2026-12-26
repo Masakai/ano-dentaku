@@ -115,6 +115,8 @@ public final class Calculator {
 
     // 周辺機器
     public var printerAttached = true
+    /// プリンターの TRACE スイッチ
+    public var tracing = false
     public internal(set) var tape: [String] = []
 
     public init(model: Model = .m59, module: LibraryModule? = nil) {
@@ -218,6 +220,9 @@ public final class Calculator {
     }
 
     public func clearTape() { tape = [] }
+
+    /// プリンターの ADV ボタン。本体の状態に関係なく紙を1行送る。
+    public func advancePaper() { printLine("") }
 
     // MARK: キー入力
 
@@ -381,6 +386,7 @@ public final class Calculator {
     // MARK: 計算モードのキー
 
     private func keyboard(_ code: Int) {
+        if tracesNow, [29, 81, 91].contains(code) { traceLine(code, value: nil) }
         switch code {
         case 31:
             if program != 0 { resetPointer(clearFlags: false) }
@@ -421,7 +427,9 @@ public final class Calculator {
             t = .zero
             protected = false
             resetPointer()
-        case 71 where inverse: inverse = false
+        case 71 where inverse:
+            if tracesNow { traceLine(71, value: nil) }
+            inverse = false
         default:
             codes = [code]
             operands = operandList(code)
@@ -433,7 +441,7 @@ public final class Calculator {
         guard let op = codes.first else { return }
         immediate = Array(codes.dropFirst())
         codes = []
-        execute(op)
+        traceAndExecute(op)
         immediate = nil
     }
 
@@ -483,7 +491,7 @@ public final class Calculator {
 
     private func step() {
         guard let op = next() else { return }
-        execute(op)
+        traceAndExecute(op)
         if error, flags[8] { stop() }
     }
 }

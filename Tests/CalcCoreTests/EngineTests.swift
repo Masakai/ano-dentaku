@@ -185,6 +185,75 @@ struct EngineTests {
         let c = Calculator()
         c.keys("Op 00 5370004236 Op 01 44610037 Op 02 1736373600 Op 03 463030300 Op 04 Op 05")
         #expect(c.tape == ["π² VS X% TESTS 3/22 "])
+        // 文字の表に64字あり、記号も1文字が1桁になること
+        #expect(Calculator.characters.count == 64)
+    }
+
+    private func tape(_ keys: String, model: Model = .m59) -> [String] {
+        let c = Calculator(model: model)
+        c.keys(keys)
+        return c.tape
+    }
+
+    /// PP VI-4 のプログラム一覧とレジスタ一覧、VI-11 のラベル一覧、VI-9 の名札付きの印字
+    @Test func listings() {
+        #expect(tape("LRN + 4 = Prt Adv RST LRN RST List").prefix(8) == [
+            "      000  85  + ", "      001  04  4 ", "      002  95  = ", "      003  99 PRT",
+            "      004  98 ADV", "      005  81 RST", "      006  00  0 ", "      007  00  0 "])
+        #expect(tape("14.10181818 STO 50 5.5488068 neg EE 12 neg STO 55 INV EE .085106383 STO 59 50 INV List") == [
+            " 14.10181818      50", "          0.      51", "          0.      52", "          0.      53", "          0.      54",
+            "  -5.5488068-12   55", "          0.      56", "          0.      57", "          0.      58", " 0.085106383      59"])
+        #expect(tape("LRN Lbl A Lbl D' Lbl DMS Lbl Rad Lbl log LRN RST Op 08") == [
+            "      001  11  A ", "      003  19 D' ", "      005  88 DMS", "      007  70 RAD", "      009  28 LOG"])
+        #expect(tape("3324 Op 04 22 / 7 = Op 06") == [" 3.142857143      PI"])
+    }
+
+    /// PP VI-5 のトレースの例。4 ずつ足して印字するプログラム
+    @Test func traceExample() {
+        let c = Calculator()
+        c.keys("LRN + 4 = Prt Adv RST LRN CLR RST")
+        c.tracing = true
+        c.press(Key.rows[8][0])
+        c.run(limit: 12)
+        #expect(Array(c.tape.dropFirst()) == [
+            "          0.      + ", "          4.      = ", "          4.   ", "          4.     PRT", "", "                 RST",
+            "          4.      + ", "          4.      = ", "          8.   ", "          8.     PRT", "", "                 RST"])
+    }
+
+    /// 値が同じでも結果を、エラーには「?」を印字し、ライブラリの中の命令は印字しないこと（PP VI-5、VI-6、ML 4ページ）
+    @Test func traceDetails() {
+        func trace(_ keys: String, setup: String = "CLR", model: Model = .m59, module: LibraryModule? = nil) -> [String] {
+            let c = Calculator(model: model, module: module)
+            c.keys(setup)
+            c.tracing = true
+            c.keys(keys)
+            return c.tape
+        }
+        #expect(trace("1 sq") == ["          1.     X² ", "          1.   "])
+        #expect(trace("2 INV sin") == ["          2.    ISIN", "          2.    ?"])
+        #expect(trace("5 STO 60") == ["          5.     STO", "                 60", "          5.    ?"])
+        #expect(trace("INV SBR") == ["                ISBR"])
+        #expect(trace("Pgm 24 A", setup: "2", module: .master).last == "                  A ")
+        // ▲ は x=t などの分岐だけに付き、Dsz には付かない
+        #expect(trace("RST rs", setup: "LRN x=t 0 0 5 5 rs LRN 0 xt CLR", model: .m58C).filter { $0.contains("▲") }.count == 1)
+        #expect(!trace("RST rs", setup: "LRN Dsz 0 0 0 6 5 rs LRN 2 STO 0 CLR", model: .m58C).contains { $0.contains("▲") })
+    }
+
+    /// フラグ 9 はプログラムの計算だけをトレースし、保護したプログラムは印字しないこと（PP IV-65、D-1、VII-4）
+    @Test func traceByFlag() {
+
+        let c = Calculator()
+        c.keys("LRN lnx rs LRN RST stflg 9 1 rs")
+        #expect(c.tape == ["          1.     LNX", "          0.   ", "                 R/S"])
+        c.clearTape()
+        c.protected = true
+        c.keys("RST stflg 9 1 rs")
+        #expect(c.tape.isEmpty)
+        c.protected = false
+        c.printerAttached = false
+        c.tracing = true
+        c.keys("2 + 3 = Prt List")
+        #expect(c.tape.isEmpty)
     }
 
     @Test(arguments: [("42.", "42"), ("-0.5", "-0.5"), ("9.64 04", "9.64e04"), ("-4.962-12", "-4.962e-12"), ("1.-99", "1e-99"), ("-12", "-12")])

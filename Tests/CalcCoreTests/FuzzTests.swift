@@ -60,4 +60,31 @@ private struct Seeded: RandomNumberGenerator {
             }
         }
     }
+
+    /// トレースしても計算の結果が変わらないこと
+    @Test func traceKeepsResults() {
+        let keys = Key.rows.joined().map { $0 }
+        for seed in 0..<40 {
+            var random = Seeded(state: UInt64(seed))
+            let model = Model.allCases.randomElement(using: &random)!
+            let module = LibraryModule.all.randomElement(using: &random)
+            let plain = Calculator(model: model, module: module), traced = Calculator(model: model, module: module)
+            traced.tracing = true
+            for i in 0..<400 {
+                let key = keys.randomElement(using: &random)!
+                for c in [plain, traced] {
+                    c.press(key)
+                    c.run(limit: 300)
+                    c.pauseRequested = false
+                }
+                func state(_ c: Calculator) -> String {
+                    "\(key.label) \(c.display) \(c.x) \(c.t) \(c.hir) \(c.operators) \(c.error) \(c.inverse) \(c.flags) \(c.program) \(c.pc) \(c.entry != nil)"
+                }
+                guard state(plain) == state(traced), plain.memory == traced.memory else {
+                    Issue.record("種 \(seed) の \(i) 番目: \(state(plain)) / \(state(traced))")
+                    return
+                }
+            }
+        }
+    }
 }

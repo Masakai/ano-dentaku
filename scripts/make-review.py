@@ -206,6 +206,10 @@ STEPS = [
          'Op 10 は符号、11〜15 は統計、17 は区分の変更、20〜39 はレジスタの1増減です。範囲外の数を渡したときに、メモリの外を触らないことも見てください。',
          [('6 2nd Op 1 7', '479.59'), ('2nd Op 2 0 2nd Op 2 0 2nd Op 3 0 RCL 0 0', '1.'), ('2nd Op 4 1', '0.!')],
          [('CalcCore/Execute', 'func special('), ('CalcCore/Execute', 'func showPartition('), ('CalcCore/Execute', 'func download(')]),
+        ('印字が実機の用紙と合っているか',
+         '用紙は20桁です。命令の記号、項目ごとの桁位置、指数のある数の並び、TRACE で印字する順を、マニュアルの印字例（PP VI-4〜11）と見比べてください。例そのものは <code>EngineTests</code> の <code>listings</code> と <code>traceExample</code> にあります。STO や GTO に続く番号をトレースでどう印字するかは、資料で確かめられていません。',
+         [],
+         [('CalcCore/Keys', 'func symbolField('), ('CalcCore/Execute', 'func text('), ('CalcCore/Execute', 'func printed('), ('CalcCore/Execute', 'func printStep('), ('CalcCore/Execute', 'func listProgram('), ('CalcCore/Execute', 'func listRegisters('), ('CalcCore/Execute', 'func listLabels('), ('CalcCore/Execute', 'var tracesNow'), ('CalcCore/Execute', 'func traceAndExecute('), ('CalcCore/Execute', 'func traceLine('), ('CalcCore/Execute', 'func operandText(')]),
     ]),
     ('保存とカード', '外から来るデータと、待ち時間をはさむ処理を見ます。', [
         ('カードの読み書きの条件が合っているか',
