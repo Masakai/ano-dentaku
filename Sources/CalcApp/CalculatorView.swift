@@ -56,15 +56,15 @@ struct CalculatorView: View {
             Text(state.model == .m59 ? "59" : "58C").font(.system(size: 17, weight: .light, design: .rounded))
             Spacer()
             Text(state.second ? "2nd" : "").foregroundStyle(Ink.mustard)
-            Text(state.inverse ? "INV" : "").foregroundStyle(Ink.orange)
+            Text(state.inverse ? "INV" : "").foregroundStyle(Ink.lightOrange)
             Button { state.togglePower() } label: {
                 HStack(spacing: 5) {
-                    Text("OFF").opacity(state.isOn ? 0.4 : 1)
+                    Text("OFF").opacity(state.isOn ? 0.6 : 1)
                     Capsule().fill(.black).frame(width: 34, height: 14)
                         .overlay(alignment: state.isOn ? .trailing : .leading) {
                             Capsule().fill(Ink.orange).frame(width: 18, height: 12).padding(.horizontal, 1)
                         }
-                    Text("ON").opacity(state.isOn ? 1 : 0.4)
+                    Text("ON").opacity(state.isOn ? 1 : 0.6)
                 }
             }
             .buttonStyle(.plain)
@@ -174,7 +174,7 @@ struct KeyStyle: ButtonStyle {
     let color: Color
 
     func makeBody(configuration: Configuration) -> some View {
-        let light = color == Ink.cream || color == Ink.mustard
+        let light = [Ink.cream, Ink.mustard, Ink.orange].contains(color)
         let shape = UnevenRoundedRectangle(topLeadingRadius: 7, bottomLeadingRadius: 12, bottomTrailingRadius: 12, topTrailingRadius: 7)
         configuration.label
             .font(.system(size: 15, weight: .bold, design: .rounded))

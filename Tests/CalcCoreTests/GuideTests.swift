@@ -24,3 +24,20 @@ import Testing
         #expect(calc.shownText == shows)
     }
 }
+
+/// docs/03-ライブラリ.md の表が、ライブラリの内容と一致すること。違うときは正しい行が結果に出るので、それに直す。
+@Test func libraryTableMatchesPrograms() throws {
+    let page = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../docs/03-ライブラリ.md")
+    let lines = Set(try String(contentsOf: page, encoding: .utf8).components(separatedBy: "\n"))
+    for module in LibraryModule.all {
+        for (i, program) in module.programs.enumerated() {
+            func cell(_ labels: [String], _ suffix: String) -> String {
+                zip(["A", "B", "C", "D", "E"], labels).filter { !$1.isEmpty }.map { "\($0)\(suffix): \($1)" }.joined(separator: "<br>")
+            }
+            let cells = [program.title, cell(program.labels, ""), cell(program.labels2, "'"), program.usage]
+                .map { $0.replacingOccurrences(of: "|", with: "\\|") }
+            let row = "| \(i < 9 ? "0" : "")\(i + 1) | \(cells.joined(separator: " | ")) | \(program.steps.count) |"
+            #expect(lines.contains(row), "\(module.name)：\(row)")
+        }
+    }
+}

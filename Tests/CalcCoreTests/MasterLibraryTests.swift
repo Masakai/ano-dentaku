@@ -103,6 +103,58 @@ struct MasterLibraryTests {
         check([("Pgm 25 410 A", "210."), ("10 B", "0.295735296"), ("35 D", "992.2333096"), ("122 E", "55.33826914"), ("100 E'", "220.4622622")])
     }
 
+    // MARK: 例にない入力で見つかった誤り（1.1.2 で修正）
+
+    @Test func triangleAnswers() {
+        // 二辺と挟角の後の C' は角A（説明書 35、38ページ）。三辺を入れ直すと角C に戻る。
+        check([("Pgm 11 E' 380 A 320 B 38 C E B'", "57.02134388"), ("C'", "84.97865612"), ("25 A 40 B 58 C C'", "124.7153666")])
+        // 三角形にならない組は点滅する。
+        check([("Pgm 11 E' 4.9 A 5 B 120 C D", "9.9999999 99!"), ("CE 5 A 5 B 90 C D", "9.9999999 99!")])
+    }
+
+    @Test func calledThroughPrintRoutine() {
+        check([("Pgm 01 21 STO 00 .12345 A B 200 C", "-1."), ("600 C", "1."), ("530 C", "0.!"), ("CE D", "3."), ("RCL 00", "21.")])
+        check([("Pgm 01 9 STO 00 Rad 0 A ( pi / 2 ) B 2 C D", "0.604998903"), ("D", "0.604998903"), ("RCL 00", "9.")],
+              setup: "LRN Lbl A' ( cos + 2 ) 1/x INV SBR LRN RST")
+    }
+
+    @Test func noAnswerFlashes() {
+        for keys in ["Pgm 13 1 B 3 D A'", "Pgm 13 1 C 1 D A'", "Pgm 18 E' 100 C 5 A 100 neg D 0 B", "Pgm 18 E' 100 C 200 D 0 B",
+                     "Pgm 06 0 A 1 A D'", "Pgm 15 E' 124961 E 0 A 1 B C'", "Pgm 10 0 A", "Pgm 14 15.12 A",
+                     "Pgm 19 E' D' 1 A 1000 D 900 C 0 B", "Pgm 19 E' A' 1 A 100 D 100 C 0 B", "Pgm 19 E' C' 24 A 1000 neg D 50 C 0 B"] {
+            let c = Calculator(module: .master)
+            c.keys(keys)
+            #expect(c.flashing && !c.running, "\(keys)")
+        }
+    }
+
+    @Test func annuityAtZeroRate() {
+        check([("Pgm 19 E' C' 10 A 1000 D 100 C 0 B", "0.0000"), ("E' D' 10 A 1000 D 100 C 0 B", "0.0000")])
+    }
+
+    @Test func curveAfterOtherPrograms() {
+        // ほかのプログラムが立てたフラグに左右されず、最後に入れた2つで解く。
+        check([("Pgm 19 E' A' Pgm 13 10 B 25 C A'", "2.5"), ("2 A 6 C B'", "3."), ("4 B 2 A C'", "8.")])
+    }
+
+    @Test func largeCombination() {
+        check([("Pgm 16 336 A 141 B E", "7.8971682 97")])
+    }
+
+    @Test func accountEdges() {
+        check([("Pgm 22 B' 1000 E 6 C' 12 D' 0 D", "1000.00"), ("12 D", "1061.68"), ("0 D", "1061.68"), ("0 C' 12 D' 5 D", "1061.68"),
+               ("0 E 1 D", "0.00")])
+    }
+
+    @Test func degreesCarryOver() {
+        check([("Pgm 23 1 A 2 C", "2.0000"), ("A", "2."), ("1000 C", "2000.0000")])
+        check([("Pgm 23 0 A .00304 B .00304 B", "0.0101")])
+    }
+
+    @Test func tangentNearRightAngle() {
+        check([("Pgm 06 1.5707 A 0 A D", "10381.32742")])
+    }
+
     @Test func calledFromProgram() {
         // 本体のプログラムからライブラリを呼ぶと、続きに戻る。
         let c = Calculator(module: .master)

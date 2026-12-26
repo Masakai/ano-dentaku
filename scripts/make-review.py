@@ -310,6 +310,7 @@ FILES = [
     ('CalcApp/CalculatorView', '本体、キー、スロット、キーボード入力'),
     ('CalcApp/ContentView', 'カード、モジュール、プリンターの各パネル'),
     ('CalcApp/LEDView', '7セグメント表示'),
+    ('CalcApp/TapeView', '印字した紙と、点の文字'),
     ('CalcApp/CardView', 'カードの絵と配色'),
     ('CalcApp/HelpView', 'ヘルプ'),
     ('CalcApp/AnoDentakuApp', '起動、ウインドウ、メニュー'),
@@ -448,7 +449,7 @@ html = f'''<!DOCTYPE html>
 <section id="run"><h2>プログラムは少し進めては画面に戻る</h2>{{f6}}</section>
 <section id="card"><h2>カードの読み書きは、表示中の数で決まる</h2>{{f7}}</section>
 <section id="lib"><h2>ライブラリも同じ命令で動く</h2>{{f8}}
-<p>ライブラリの74本は今回の対象に入れていません。計算の分野に詳しい方に、<a href="{REPO}/blob/main/docs/03-ライブラリ.md">使い方の一覧</a>の例題で答えを確かめてもらうのが確実です。</p></section>
+<p>ライブラリの74本は今回の対象に入れていません。計算の分野に詳しい方に、<a href="{REPO}/blob/main/docs/03-ライブラリ.md">使い方の一覧</a>のとおりに操作し、別の計算と答えを比べてもらうのが確実です。1.1.2 では AI が約4,600通りの操作で検算し、見つかった誤りを直しました。</p></section>
 
 <section id="files"><h2>読むのは全体の約{round(len(seen) / total * 10)}割</h2>
 <p>対象のファイルでも、印字のように誤りがすぐ目に見える処理は省いています。画面の見た目と操作は、アプリを使って確かめます。行数は空行とコメントを除いた数です。</p>

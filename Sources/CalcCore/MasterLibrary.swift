@@ -117,7 +117,7 @@ extension LibraryModule {
             l:Prd ( ( r02 exp - r02 neg exp ) / 2 ) rtn
             l:B rad ( r01 sin * c:SUM ) xt ( r01 cos * c:Prd ) g:=
             l:C rad ( r01 cos * c:SUM ) xt ( r01 sin * c:Prd ) neg g:=
-            l:D rad 2 p01 p02 ( r01 cos + c:SUM ) h:08 ( r01 sin / h:18 ) xt ( c:Prd / h:18 ) g:=
+            l:D rad ( r01 cos sq + c:Prd sq ) h:08 ( r01 sin * r01 cos / h:18 ) xt ( c:Prd * c:SUM / h:18 ) g:=
             l:ln rad ( ( r01 + 1 ) sq + r02 sq ) sqrt h:07 ( ( r01 - 1 ) sq + r02 sq ) sqrt h:08 rtn
             l:log ( ( h:17 + h:18 ) / 2 ) ( ce + ( ce sq - 1 ) abs sqrt ) ln h:06 cp r02 lt:neg h:16 rtn
             l:neg h:16 neg rtn
@@ -125,7 +125,7 @@ extension LibraryModule {
             l:C' c:ln c:log neg s02 ( ( h:17 - h:18 ) / 2 ) acos s01 g:xt
             l:D' rad ( 1 - r01 sq - r02 sq ) xt ( 2 * r01 ) rp ( ce / 2 ) h:06 xt ( pi / 2 ) ge:tan
             ( h:16 - pi ) h:06
-            l:tan ( ( r01 sq + ( r02 + 1 ) sq ) / ( r01 sq + ( r02 - 1 ) sq ) ) ln ( ce / 4 ) s02 h:16 s01 g:xt
+            l:tan ( ( ( r01 sq + ( r02 + 1 ) sq ) / ( r01 sq + ( r02 - 1 ) sq ) ) ln / 4 ) s02 h:16 s01 g:xt
             """),
         LibraryProgram("多項式の値", ["次数 n", "i;係数", "x→P(x)"], usage: "n A。0 B の後、定数項から順に R/S。x C で値を求める。", """
             l:A s04 prt rtn
@@ -134,7 +134,7 @@ extension LibraryModule {
             l:1/x ( ce * r03 + r*01 ) op:31 dsz:2:1/x prt rtn
             """),
         LibraryProgram("関数の零点", ["下限 a", "上限 b", "刻み Δx", "誤差 ε", "→根"],
-                       usage: "f(x) を本体のプログラムメモリに A' のラベルで書き、INV SBR で終える（= と CLR は使わない）。a A、b B、必要なら Δx C、ε D。E を押すたびに次の根。根が尽きると 9.9999999 99 が点滅する。", """
+                       usage: "先に f(x) を本体のプログラムメモリに A' のラベルで書き、INV SBR で終える（x は表示に入っている。= と CLR は使わない）。その後 2nd Pgm 08 で選ぶ。a A、b B、必要なら Δx C、ε D。E を押すたびに次の根。根が尽きると 9.9999999 99 が点滅する。", """
             l:A s01 rtn
             l:B s02 ( ce - r01 ) s03 .01 s04 r02 rtn
             l:C s03 rtn l:D s04 rtn
@@ -150,19 +150,19 @@ extension LibraryModule {
             l:CE 0 1/x rtn
             """),
         LibraryProgram("シンプソン積分（関数）", ["下限", "上限", "分割 n", "→積分"],
-                       usage: "f(x) を A' のラベルで本体に書き、INV SBR で終える。下限 A、上限 B、偶数の n C、D で積分値。レジスタ 0〜5 は使わないこと。", """
+                       usage: "先に f(x) を A' のラベルで本体に書き、INV SBR で終える（x は表示に入っている）。その後 2nd Pgm 09 で選ぶ。下限 A、上限 B、偶数の n C、D で積分値。f(x) ではレジスタ 1〜5 を使わないこと。", """
             l:A s01 rtn l:B s02 rtn
             l:C s05 cp ( ce / 2 ) frac ne:CE r05 lt:CE ( ( r02 - r01 ) / r05 ) s03 rtn
             l:CE 0 1/x rtn
             l:SBR pgm:0 A' rtn
-            l:D r01 c:SBR s04 r02 c:SBR a04 r05 s00
-            l:SUM op:30 cp r00 eq:= ( r01 + r00 * r03 ) c:SBR h:08 2 h:48 h:18 a04
-            ( r00 / 2 ) frac cp eq:SUM h:18 a04 g:SUM
-            l:= ( r04 * r03 / 3 ) s04 rtn
+            l:D r01 c:SBR s04 r02 c:SBR a04 cp r03 eq:nop
+            l:SUM 1 m05 cp r05 eq:= ( r01 + r05 * r03 ) c:SBR h:08 2 h:48 h:18 a04
+            ( r05 / 2 ) frac cp eq:SUM h:18 a04 g:SUM
+            l:= ( ( r02 - r01 ) / r03 + .5 ) int s05 ( r04 * r03 / 3 ) s04 l:nop rtn
             """),
         LibraryProgram("シンプソン積分（数表）", ["分割 n", "間隔 h", "i;f(x)", "→積分"],
                        usage: "偶数の n A、h B、0 C の後、f0 から順に R/S。D で積分値。", """
-            l:A s05 cp ( ce / 2 ) frac ne:CE r05 lt:CE prt rtn
+            l:A s05 cp ( ce / 2 ) frac ne:CE r05 eq:CE lt:CE prt rtn
             l:CE 0 1/x rtn
             l:B s03 prt rtn
             l:C s02 ( ce + 6 ) s01 r02 l:nop rs s*01 prt op:21 g:nop
@@ -171,15 +171,16 @@ extension LibraryModule {
             l:STO ( r*01 * 2 ) a04 h:08 ( r02 / 2 ) frac cp eq:SUM h:18 a04 g:SUM
             l:= ( r04 * r03 / 3 ) s04 prt rtn
             """),
-        LibraryProgram("三角形の解法 (1)", ["a", "b", "c, 角", "SSA→c", "SAS→c"], ["角A", "角B", "角C", "", "初期化"],
-                       usage: "E' で初期化。三辺は a A b B c C。二辺と角Aは a A b B 角A C D。二辺と挟角は a A b B 角C C E。続けて A' B' C' で角を表示。", """
-            l:A s06 rtn l:B s01 rtn l:C s02 rtn
-            l:D ( r01 * r02 cos + ( r06 sq - ( r01 * r02 sin ) sq ) sqrt ) s02 rtn
-            l:E ( r06 sq + r01 sq - 2 * r06 * r01 * r02 cos ) sqrt s02 rtn
+        LibraryProgram("三角形の解法 (1)", ["a", "b", "c, 角", "SSA→c", "SAS→c"], ["角A", "角B", "角C, 角A", "", "初期化"],
+                       usage: "E' で初期化。三辺は a A b B c C。二辺と角Aは a A b B 角A C D。二辺と挟角は a A b B 角C C E。続けて三辺は A' B' C'、二辺と角A は B' C' で残りの角。二辺と挟角は B' で角B、C' で角A。三角形にならないと点滅。", """
+            l:A s06 rtn l:B s01 rtn l:C s02 0 s03 r02 rtn
+            l:D ( r01 * r02 cos + ( r06 sq - ( r01 * r02 sin ) sq ) sqrt ) s02 cp eq:CE lt:CE rtn
+            l:CE 0 1/x rtn
+            l:E ( r06 sq + r01 sq - 2 * r06 * r01 * r02 cos ) sqrt s02 1 s03 r02 rtn
             l:A' ( ( r01 sq + r02 sq - r06 sq ) / ( 2 * r01 * r02 ) ) acos rtn
             l:B' ( ( r06 sq + r02 sq - r01 sq ) / ( 2 * r06 * r02 ) ) acos rtn
-            l:C' ( ( r06 sq + r01 sq - r02 sq ) / ( 2 * r06 * r01 ) ) acos rtn
-            l:E' 0 s01 s02 s06 rtn
+            l:C' cp r03 ne:A' ( ( r06 sq + r01 sq - r02 sq ) / ( 2 * r06 * r01 ) ) acos rtn
+            l:E' 0 s01 s02 s03 s06 rtn
             """),
         LibraryProgram("三角形の解法 (2)", ["a", "角", "角C", "→b", "→c"], ["ASA→角A", "SAA→角B", "面積"],
                        usage: "ASA は a A 角B B 角C C A'。SAA は a A 角A B 角C C B'。続けて D で b、E で c、C' で面積。", """
@@ -193,21 +194,23 @@ extension LibraryModule {
             ( h:18 * ( h:18 - r01 ) * ( h:18 - r02 ) * ( h:18 - r07 ) ) sqrt rtn
             """),
         LibraryProgram("円弧の解法", ["θ", "半径 r", "弧長 s", "弦 c", "→扇形"], ["→θ", "→r", "→s", "→c", "→弓形"],
-                       usage: "θ（ラジアン）、r、s、c のうち、解ける2つを入力し、A'〜D' で残り、E で扇形、E' で弓形の面積。", """
-            l:CLR ifn:5:CE rf:1 rf:2 rf:3 rf:4 rf:5 l:CE rad rtn
-            l:A s01 c:CLR sf:1 rtn l:B s02 c:CLR sf:2 rtn l:C s03 c:CLR sf:3 rtn l:D s04 c:CLR sf:4 rtn
-            l:SBR if:5:nop if:1:GTO if:3:RCL ( r04 / 2 / r02 ) asin ( ce * 2 ) g:STO
-            l:RCL ( r03 / r02 ) l:STO s01 g:Exc
-            l:GTO if:2:Exc if:3:Prd ( r04 / 2 / ( r01 / 2 ) sin ) g:SUM
-            l:Prd ( r03 / r01 ) l:SUM s02 l:Exc sf:5 l:nop rtn
+                       usage: "θ（ラジアン）、r、s、c のうち、解ける2つを入力し、A'〜D' で残り、E で扇形、E' で弓形の面積。s と c の組は解けないので点滅。", """
+            l:A s01 1 c:SUM r01 rtn l:B s02 2 c:SUM r02 rtn l:C s03 4 c:SUM r03 rtn l:D s04 8 c:SUM r04 rtn
+            l:SUM rad xt r06 eq:nop s05 xt s06 l:nop rtn
+            l:SBR ( r05 + r06 ) xt 3 eq:nop 5 eq:Prd 6 eq:RCL 9 eq:GTO 10 eq:STO 0 1/x rtn
+            l:Prd ( r03 / r01 ) s02 rtn
+            l:GTO ( r04 / 2 / ( r01 / 2 ) sin ) s02 rtn
+            l:RCL ( r03 / r02 ) s01 rtn
+            l:STO ( 2 * ( r04 / 2 / r02 ) asin ) s01 rtn
             l:A' c:SBR r01 rtn l:B' c:SBR r02 rtn
             l:C' c:SBR ( r01 * r02 ) s03 rtn
             l:D' c:SBR ( 2 * r02 * ( r01 / 2 ) sin ) s04 rtn
             l:E c:SBR ( r02 sq * r01 / 2 ) rtn
             l:E' c:SBR ( r02 sq * ( r01 - r01 sin ) / 2 ) rtn
             """),
-        LibraryProgram("正規分布", ["x→Z(x)", "→Q(x)"], usage: "x A で密度 Z(x)、続けて B で上側確率 Q(x)。", """
-            l:A s03 ( ( ce sq / 2 ) neg exp / ( 2 * pi ) sqrt ) s01 rtn
+        LibraryProgram("正規分布", ["x→Z(x)", "→Q(x)"], usage: "x A で密度 Z(x)、続けて B で上側確率 Q(x)。x の大きさが 15.11 を超えると点滅。", """
+            l:A s03 ( ( ce sq / 2 ) neg exp / ( 2 * pi ) sqrt ) s01 r03 abs xt 15.11 lt:CE r01 rtn
+            l:CE 0 1/x r01 rtn
             l:B ( 1 + .2316419 * r03 abs ) 1/x s02
             ( 1.330274429 * r02 - 1.821255978 ) ( ce * r02 + 1.781477937 ) ( ce * r02 - .356563782 )
             ( ce * r02 + .31938153 ) ( ce * r02 * r01 ) h:08 cp r03 lt:neg h:18 rtn
@@ -218,7 +221,7 @@ extension LibraryModule {
             l:E' 0 s01 s02 s03 s04 s05 s06 xt 0 rtn
             l:E s09 rtn l:A s10 rtn l:B s11 rtn
             l:dms ( 24298 * r09 + 99991 ) s09 ( r09 / 199017 ) int s07 ( r09 - r07 * 199017 ) s09
-            ( r09 / 1.99017 ) int ( ce / 100000 ) rtn
+            ( ( r09 / 1.99017 ) int / 100000 ) rtn
             l:C c:dms ( ce * ( r11 - r10 ) + r10 ) l:stat+ s08 stat+ r08 rtn
             l:C' rad ( ( c:dms ln * 2 neg ) sqrt * ( c:dms * 2 * pi ) cos * r11 + r10 ) g:stat+
             """),
@@ -229,7 +232,9 @@ extension LibraryModule {
             l:1/x 0 1/x rtn
             l:D r02 xt r01 lt:1/x 1 s04 cp r02 s03 eq:= l:SUM ( r01 - r02 + r03 ) p04 dsz:3:SUM g:=
             l:E r02 xt r01 lt:1/x 1 s04 cp r02 s03 eq:=
-            l:^ ( r04 * ( r01 - r03 + 1 ) / ( r02 - r03 + 1 ) ) s04 dsz:3:^ g:=
+            l:^ 90 p10 xt r04 ge:pi ( r04 * ( r01 - r03 + 1 ) / ( r02 - r03 + 1 ) ) g:STO
+            l:pi ( r04 / ( r02 - r03 + 1 ) * ( r01 - r03 + 1 ) )
+            l:STO s04 dsz:3:^ g:=
             """),
         LibraryProgram("移動平均", ["個数 n", "値→平均"], ["", "", "", "", "初期化"], usage: "E' で初期化、n A。値を B で入れるたびに直近 n 個の平均を表示。", """
             l:E' 0 s02 s03 s04 rtn
@@ -243,7 +248,7 @@ extension LibraryModule {
                        usage: "E' で初期化。N A、期間利率% B、PV C、FV D のうち3つを入れ、残りは 0 を入れて押すと求まる。A'〜D' は年金の係数。", """
             l:E' fix:2 0 rtn
             l:A cp eq:CE s01 rtn l:CE ( ( r04 / r03 ) ln / r09 ln ) s01 rtn
-            l:B cp eq:CLR s02 l:SUM ( ce / 100 ) s08 ( ce + 1 ) s09 r02 rtn
+            l:B cp eq:CLR s02 l:SUM ( r02 / 100 ) s08 ( r08 + 1 ) s09 r02 rtn
             l:CLR ( ( ( r04 / r03 ) ^ r01 1/x - 1 ) * 100 ) s02 g:SUM
             l:C cp eq:Prd s03 rtn l:Prd ( r04 / r09 ^ r01 ) s03 rtn
             l:D cp eq:Exc s04 rtn l:Exc ( r03 * r09 ^ r01 ) s04 rtn
@@ -260,7 +265,7 @@ extension LibraryModule {
             l:GTO 0 s06 r04 neg s07 rtn
             l:A ufix cp eq:ln s01 rtn
             l:ln c:SBR ( ( ( r11 - r08 * r07 ) / ( r11 - r08 * r06 ) ) ln / r09 ln ) s01 rtn
-            l:B fix:4 cp eq:sin s02 l:SUM ( ce / 100 ) s08 ( ce + 1 ) s09 r02 rtn
+            l:B fix:4 cp eq:sin s02 l:SUM ( r02 / 100 ) s08 ( r08 + 1 ) s09 r02 rtn
             l:C fix:2 cp eq:Prd s03 rtn
             l:Prd c:SBR ( ( r06 - r07 * r12 ) * r08 / ( 1 - r12 ) / ( 1 + r08 * r10 ) ) s03 rtn
             l:D fix:2 cp eq:Exc s04 rtn
@@ -269,9 +274,10 @@ extension LibraryModule {
             l:E fix:2 cp eq:CE s05 rtn
             l:CE c:SBR ( ( r06 - r11 * ( 1 - r12 ) / r08 ) / r12 ) s05 rtn
             l:cos s08 ( ce + 1 ) s09 c:SBR ( r11 * ( 1 - r12 ) / r08 + r07 * r12 - r06 ) rtn
-            l:sin .0001 s13 c:cos s14 .0002
-            l:tan c:cos s06 cp eq:log ( r06 * ( r08 - r13 ) / ( r14 - r06 ) ) s07 r08 s13 r06 s14
+            l:sin 60 h:06 .0001 s13 c:cos s14 .0002
+            l:tan c:cos s06 1 h:56 cp h:16 eq:CLR r06 eq:log xt r14 eq:CLR ( r06 * ( r08 - r13 ) / ( r14 - r06 ) ) s07 r08 s13 r06 s14
             r07 abs xt 11 neg p10 ge:= ( r08 + r07 ) g:tan
+            l:CLR r08 abs xt .00005 ge:log 0 1/x rtn
             l:log 0 s07 l:= ( ( r08 + r07 ) * 100 ) s02 g:SUM
             """),
         LibraryProgram("日数と曜日", ["日付1", "日付2", "→日数", "→曜日"], usage: "日付は MMDD.YYYY（1582年以降）。A と B に入れて C で日数。D は曜日（0 が土曜、6 が金曜）。", """
@@ -283,7 +289,7 @@ extension LibraryModule {
                        usage: "0〜1 の数 A、B で 1〜1023 の数を出題。予想 C に -1（小さい）、1（大きい）、0 の点滅（正解）で答える。計算機に当てさせるときは A'、答えは B' C' D'。", """
             l:A s09 0 rtn
             l:B pgm:15 c:dms ( ce * 1023 + 1 ) int s03 0 s04 rtn
-            l:C s00 op:24 cp ( r00 - r03 ) eq:CE op:10 rtn l:CE 0 1/x 0 rtn
+            l:C s05 op:24 cp ( r05 - r03 ) eq:CE op:10 rtn l:CE 0 1/x 0 rtn
             l:D r04 rtn
             l:A' 9 s02 1 s04 512 s01 rtn
             l:SUM op:24 op:32 ( 2 ^ r02 ) rtn
@@ -293,16 +299,15 @@ extension LibraryModule {
                        usage: "A' で当座、B' で貯蓄を選ぶ。残高 E、入金 B、出金 C。利息は年利 C'、年間の期数 D'、経過期数 D。", """
             l:A' fix:2 xt 5 s10 xt rtn l:B' fix:2 xt 6 s10 xt rtn
             l:E s*10 rtn l:A r*10 rtn l:B a*10 r*10 rtn l:C m*10 r*10 rtn
-            l:C' s07 rtn l:D' s01 ( r07 / r01 ) pgm:18 B rtn
-            l:D pgm:18 A r*10 pgm:18 C 0 pgm:18 D s*10 rtn
+            l:C' s07 rtn l:D' s01 ( r07 / r01 ) s02 ( r02 / 100 ) s08 r02 rtn
+            l:D s01 r*10 s03 ( r03 * ( 1 + r08 ) ^ r01 ) s04 s*10 rtn
             """),
         LibraryProgram("度分秒の計算", ["n", "±p", "×a", "÷a"], usage: "n A（dd.mmss）。加減は p B（引くときは +/- を付ける）、乗除は C と D。結果は dd.mmss。", """
             l:A ufix dms s01 rtn
-            l:B dms ( ce + r01 ) l:SUM s01 h:06 op:10 h:07 ufix
-            ( ( h:16 * 3600 + .5001 * h:17 ) int / 3600 + .000001 * h:17 ) idms fix:4 rtn
+            l:B ufix dms ( ce + r01 ) l:SUM s01 g:dms
             l:C ( ce * r01 ) g:SUM
             l:D xt ( r01 / xt ) g:SUM
-            """),
+            """ + " " + showDMS),
         conversion("単位換算（長さ）", [("in", "cm", "2.54"), ("ft", "m", ".3048"), ("yd", "m", ".9144"),
                                       ("mi", "km", "1.609344"), ("mi", "海里", ".86897624")]),
         LibraryProgram("単位換算（体積・重さ・温度）", ["°F→°C", "floz→L", "gal→L", "oz→g", "lb→kg"], ["°C→°F", "L→floz", "L→gal", "g→oz", "kg→lb"],
@@ -323,8 +328,10 @@ extension LibraryModule {
         """
 
     /// SBR 2nd D.MS で呼ぶ。十進の度（時間）を秒まで四捨五入し、dd.mmss で表示する。
+    /// 結果をそのまま次の計算に使えるよう、端数を残さず秒の整数から組み立てる（S 秒なら S÷10000＋総分×.004＋時×.4）。
     static let showDMS = """
-        l:dms h:06 op:10 h:07 ufix ( ( h:16 * 3600 + .5001 * h:17 ) int / 3600 + .000001 * h:17 ) idms fix:4 rtn
+        l:dms h:06 op:10 h:07 ufix ( h:16 * 3600 + .5001 * h:17 ) int h:06
+        ( h:16 / 10000 + ( h:16 / 60 ) int * .004 + ( h:16 / 3600 ) int * .4 ) fix:4 rtn
         """
 
     static func pairs(_ list: [(String, String)]) -> String {
