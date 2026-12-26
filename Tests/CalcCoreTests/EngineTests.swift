@@ -1,0 +1,189 @@
+import Testing
+@testable import CalcCore
+
+/// 期待値の出典は docs/01-仕様.md を参照。
+struct EngineTests {
+    @Test(arguments: [
+        ("7.892 - pi + 2 neg =", "2.750407346"),
+        ("1.6 EE 19 neg * 6.025 EE 23 =", "9.64 04"),
+        ("1.84 + .39 = / 365 =", "0.006109589"),
+        ("4 / 5 sq * 7 + 3 * .5 ^ 60 cos =", "3.241320344"),
+        ("4 * ( 5 + 9 ) / ( 7 - 4 ) ^ ( 2 + 3 ) =", ".2304526749"),
+        ("5 + ( 8 / ( 9 - ( 2 / 3 ) ) ) =", "5.96"),
+        ("5 + ( 8 / ( 9 - ( 2 / 3 =", "5.96"),
+        ("3.296214 + ( CE * 6 ) =", "23.073498"),
+        ("3.2 1/x", "0.3125"),
+        ("1 / 3 * 3 =", "1."),
+        ("4 INV ^ 2 =", "2."),
+        ("3.1452 sqrt - 7 + 3.2 sq = sqrt", "2.239078197"),
+        ("120 * pi / 180 =", "2.094395102"),
+        ("13 neg / 5 = Int abs", "2."),
+        // 指数表示
+        ("6025 EE 20 *", "6.025 23"),
+        ("6025 EE", "6025 00"),
+        ("6025 EE 20", "6025 20"),
+        ("4.962 neg EE 12 neg", "-4.962-12"),
+        ("4.962 neg EE 12 neg neg . neg 36", "4.96236 12"),
+        ("1.816 EE 3 - 581.432191 =", "1.2345678 03"),
+        ("1.816 EE 3 - 581.432191 = INV EE", "1234.567809"),
+        ("7 EE 11 + 5 EE 10 = INV EE", "7.5 11"),
+        ("7 EE 11 + 5 EE 10 = INV EE / 25 = / 25 =", "1200000000."),
+        ("3 EE 3 neg / pi = Eng", "954.92966-06"),
+        // Fix
+        ("2 / 3 = Fx 5", "0.66667"),
+        ("2 / 3 = Fx 0", "1."),
+        ("2 / 3 = Fx 2 INV Fx", ".6666666667"),
+        ("2 / 3 = Fx 2 Fx 9", ".6666666667"),
+        ("5 EE 4 neg = INV EE Fx 2", "0.00"),
+        ("5 EE 4 neg = Fx 2", "5.00-04"),
+        ("5 EE 4 neg = INV EE Fx 5", "0.00050"),
+        // メモリ
+        ("3 * 2.9467281 STO 12 sq - RCL 12 - 7.1 =", "16.00289139"),
+        (".258963 STO 13 sq + 1.255632 Exc 13 * RCL 13 + 2 * RCL 13 sq =", "3.545447504"),
+        ("5 STO 7 + 1 = SUM 7 RCL 07", "11."),
+        ("6 STO 03 2 INV Prd 3 RCL 03", "3."),
+        ("7 STO 04 4 STO 09 RCL Ind 09", "7."),
+        ("Op 20 Op 20 Op 30 RCL 00", "1."),
+        // 角度と変換
+        ("5 xt 30 PR", "2.5"),
+        ("5 xt 30 PR xt", "4.330127019"),
+        ("Rad 3 xt 4 INV PR", ".927295218"),
+        ("Rad 3 xt 4 INV PR xt", "5."),
+        ("47.0031 DMS", "47.00861111"),
+        ("90 sin", "1."), ("90 cos", "0."), ("45 tan", "1."), ("Grad 100 sin", "1."),
+        (".5 INV sin", "30."),
+        ("2 log", ".3010299957"), ("2 INV log", "100."),
+    ])
+    func calculation(_ keys: String, _ expected: String) {
+        let shown = Calculator().keys(keys)
+        #expect(shown == expected || shown == "0" + expected, "\(keys)")
+    }
+
+    @Test(arguments: [
+        ("5 / 0 =", "9.9999999 99!"),
+        ("4 neg sqrt", "2.!"),
+        ("2 INV sin", "2.!"),
+        ("5 + * 3 =", "15.!"),
+        ("5 + =", "5.!"),
+        ("0 1/x CE + 1 =", "9.9999999 99"),
+        ("9 EE 99 * 10 =", "9.9999999 99!"),
+        ("1 EE 99 neg / 10 =", "1.-99!"),
+        ("STO 60", "0.!"),
+        ("Op 41", "0.!"),
+        ("GTO SUM", "0.!"),
+        ("90 tan", "9.9999999 99!"),
+        ("( ( ( ( ( ( ( ( ( (", "0.!"),
+    ])
+    func errors(_ keys: String, _ expected: String) {
+        #expect(Calculator().keys(keys) == expected, "\(keys)")
+    }
+
+    @Test func partition() {
+        #expect(Calculator().keys("Op 16") == "479.59")
+        #expect(Calculator().keys("2 Op 17") == "799.19")
+        #expect(Calculator().keys("10 Op 17") == "159.99")
+        #expect(Calculator().keys("11 Op 17") == "159.99!")
+        #expect(Calculator(model: .m58C).keys("Op 16") == "239.29")
+        #expect(Calculator(model: .m58C).keys("2 Op 17") == "319.19")
+    }
+
+    @Test func statistics() {
+        let c = Calculator()
+        c.keys("7 xt 99 S+")
+        #expect(c.keys("12 xt") == "8.")
+        c.keys("152 S+ 3 xt 81 S+ 5 xt 98 S+ 22 xt 151 S+ 22 xt 151 INV S+ 11 xt")
+        #expect(c.keys("151 S+") == "5.")
+        #expect(c.keys("8 xt 112 S+") == "6.")
+        #expect(c.keys("200 Op 15") == "17.81578947")
+        #expect(c.keys("15 Op 14") == "176.5561798")
+        #expect(c.keys("Op 12") == "51.66853933")
+        #expect(c.keys("xt") == "8.325842697")
+
+        let s = Calculator()
+        for v in [96, 81, 87, 70, 93, 77] { s.keys("\(v) S+") }
+        #expect(s.keys("INV mean") == "9.879271228")
+        #expect(s.keys("mean") == "84.")
+        #expect(s.keys("Op 11") == "81.33333333")
+    }
+
+    @Test func learnMode() {
+        let c = Calculator()
+        #expect(c.keys("LRN") == "000 00")
+        #expect(c.keys("STO") == "001 00")
+        #expect(c.keys("1") == "001 00")
+        #expect(c.keys("sq") == "003 00")
+        c.keys("+ 3 * RCL 1 - 2 = rs RST LRN")
+        #expect((0...12).map { c.step(at: $0) } == [42, 1, 33, 85, 3, 65, 43, 1, 75, 2, 95, 91, 81])
+        // 番地 000 に2ステップを挿入してラベルを付ける。
+        c.keys("GTO 0 LRN Ins Ins Lbl A LRN")
+        #expect(c.keys("1 A") == "2.")
+        #expect(c.keys("1 neg A") == "-4.")
+        #expect(c.keys("6 A") == "52.")
+        c.keys("RST LRN")
+        #expect(c.keys("Del") == "000 11")
+        #expect(c.keys("SST BST") == "000 11")
+    }
+
+    @Test func addressing() {
+        let c = Calculator()
+        // 短縮番地、間接指定、INV SBR のまとめ
+        c.keys("LRN GTO 7 sq GTO Ind 5 STO Ind 12 INV SBR INV x=t Ind 04 LRN")
+        #expect((0...14).map { c.step(at: $0) } == [61, 0, 7, 33, 83, 5, 72, 12, 92, 22, 67, 40, 4, 0, 0])
+    }
+
+    @Test func loopsAndSubroutines() {
+        let c = Calculator()
+        // 階乗。レジスタ 0 を Dsz で数える。
+        c.keys("LRN Lbl E STO 0 CP x=t A Lbl B RCL 0 * Dsz 0 B Lbl A 1 = rs LRN")
+        #expect(c.keys("5 E") == "120.")
+        #expect(c.keys("0 E") == "1.")
+        #expect(c.keys("69 E") == "1.7112245 98")
+        // サブルーチンと比較分岐
+        let d = Calculator()
+        d.keys("LRN Lbl A SBR CE SBR CE rs Lbl CE x>=t B + 1 = INV SBR Lbl B 0 INV SBR LRN")
+        #expect(d.keys("5 xt 3 A") == "5.")
+        #expect(d.keys("5 xt 4 A") == "0.")
+    }
+
+    @Test func flagsAndErrorTests() {
+        let c = Calculator()
+        c.keys("LRN Lbl A 1/x Op 19 ifflg 7 B 1 rs Lbl B 2 rs LRN")
+        #expect(c.keys("0 A") == "2.!")
+        #expect(c.keys("CE RST 4 A") == "1.")
+        // フラグ 8 を立てると、エラーで止まる。
+        #expect(c.keys("RST stflg 8 0 A") == "9.9999999 99!")
+    }
+
+    @Test func runStopAndEnd() {
+        let c = Calculator()
+        c.keys("LRN sq * pi * rs = rs RST LRN RST 3 rs")
+        #expect(c.shownText == "28.27433388")
+        #expect(c.keys("9 rs") == "254.4690049")
+        // プログラム領域の終わりを越えると点滅して止まる。
+        let e = Calculator()
+        #expect(e.keys("LRN 1 LRN GTO 479 rs").hasSuffix("!"))
+        #expect(!e.running)
+    }
+
+    @Test func constantMemory() {
+        let c = Calculator(model: .m58C)
+        c.keys("5 STO 01 Fx 2 LRN + LRN 4 Op 17")
+        c.powerOff()
+        #expect(c.display == "")
+        c.powerOn()
+        #expect(c.keys("RCL 01") == "5.00")
+        #expect(c.step(at: 0) == 85)
+        #expect(c.partition == 4)
+        let n = Calculator()
+        n.keys("5 STO 01")
+        n.powerOff()
+        n.powerOn()
+        #expect(n.keys("RCL 01") == "0.")
+    }
+
+    @Test func printer() {
+        let c = Calculator()
+        c.keys("Op 00 5370004236 Op 01 44610037 Op 02 1736373600 Op 03 463030300 Op 04 Op 05")
+        #expect(c.tape == ["π² VS X% TESTS 3/22 "])
+    }
+}
