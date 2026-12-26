@@ -275,17 +275,10 @@ extension LibraryModule {
             l:log 0 s07 l:= ( ( r08 + r07 ) * 100 ) s02 g:SUM
             """),
         LibraryProgram("日数と曜日", ["日付1", "日付2", "→日数", "→曜日"], usage: "日付は MMDD.YYYY（1582年以降）。A と B に入れて C で日数。D は曜日（0 が土曜、6 が金曜）。", """
-            l:SBR s03 ( ce int / 100 ) s01 ( r01 frac * 100 ) s02 r01 int s01 ( r03 frac * 10000 ) s03
-            1582 xt r03 lt:CE 32 xt r02 ge:CE 13 xt r01 ge:CE
-            3 xt r01 ge:sq ( r03 - 1 ) h:08 0 h:07 g:sqrt
-            l:sq r03 h:08 ( .4 * r01 + 2.3 ) int h:07
-            l:sqrt ( 365 * r03 + r02 + 31 * ( r01 - 1 ) - h:17 + ( h:18 / 4 ) int
-            - ( .75 * ( ( h:18 / 100 ) int + 1 ) ) int ) rtn
-            l:CE 0 1/x rtn
             l:A c:SBR s04 0 rtn l:B c:SBR s05 0 rtn
             l:C ( r05 - r04 ) rtn
             l:D c:SBR h:08 ( h:18 - ( h:18 / 7 ) int * 7 ) rtn
-            """),
+            """ + " " + dayNumber),
         LibraryProgram("数当て", ["種", "出題", "予想→答", "回数"], ["計算機の番", "小さい", "大きい", "当たり"],
                        usage: "0〜1 の数 A、B で 1〜1023 の数を出題。予想 C に -1（小さい）、1（大きい）、0 の点滅（正解）で答える。計算機に当てさせるときは A'、答えは B' C' D'。", """
             l:A s09 0 rtn
@@ -318,7 +311,23 @@ extension LibraryModule {
             """ + pairs([("B", ".0295735296"), ("C", "3.785411784"), ("D", "28.34952313"), ("E", ".45359237")])),
     ])
 
-    private static func pairs(_ list: [(String, String)]) -> String {
+    /// SBR SBR で呼ぶ。MMDD.YYYY を通算日数に直す（R01 月、R02 日、R03 年）。
+    static let dayNumber = """
+        l:SBR s03 ( ce int / 100 ) s01 ( r01 frac * 100 ) s02 r01 int s01 ( r03 frac * 10000 ) s03
+        1582 xt r03 lt:CE 32 xt r02 ge:CE 13 xt r01 ge:CE
+        3 xt r01 ge:sq ( r03 - 1 ) h:08 0 h:07 g:sqrt
+        l:sq r03 h:08 ( .4 * r01 + 2.3 ) int h:07
+        l:sqrt ( 365 * r03 + r02 + 31 * ( r01 - 1 ) - h:17 + ( h:18 / 4 ) int
+        - ( .75 * ( ( h:18 / 100 ) int + 1 ) ) int ) rtn
+        l:CE 0 1/x rtn
+        """
+
+    /// SBR 2nd D.MS で呼ぶ。十進の度（時間）を秒まで四捨五入し、dd.mmss で表示する。
+    static let showDMS = """
+        l:dms h:06 op:10 h:07 ufix ( ( h:16 * 3600 + .5001 * h:17 ) int / 3600 + .000001 * h:17 ) idms fix:4 rtn
+        """
+
+    static func pairs(_ list: [(String, String)]) -> String {
         list.map { " l:\($0) ( ce * \($1) ) rtn l:\($0)' ( ce / \($1) ) rtn" }.joined()
     }
 

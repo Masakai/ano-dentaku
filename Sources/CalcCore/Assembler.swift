@@ -7,7 +7,22 @@
 /// - `h:07 h:17 h:37`：保留演算レジスタ（HIR）への STO / RCL / SUM。`pgm*:00` は Pgm Ind
 /// - 数字はそのまま桁ごとのキーになる
 func assemble(_ source: String) -> [UInt8] {
-    source.split(whereSeparator: \.isWhitespace).flatMap { token(String($0)) }
+    let tokens = source.split(whereSeparator: \.isWhitespace).map(String.init)
+    assert(missingLabels(tokens).isEmpty, "飛び先のないラベル: \(missingLabels(tokens))")
+    return tokens.flatMap(token)
+}
+
+/// 同じプログラム内に定義のない飛び先。書き間違いを開発中に見つけるために調べる。
+private func missingLabels(_ tokens: [String]) -> [String] {
+    let defined = Set(tokens.filter { $0.hasPrefix("l:") }.map { String($0.dropFirst(2)) })
+    let branches: Set = ["g", "c", "eq", "ne", "ge", "lt", "dsz", "if", "ifn"]
+    return zip([""] + tokens, tokens).compactMap { previous, token in
+        if previous.hasPrefix("pgm") { return nil }
+        let parts = token.split(separator: ":").map(String.init)
+        let target = parts.count > 1 && branches.contains(parts[0]) ? parts.last! : token
+        let isBranch = target != token || (token.first!.isUppercase)
+        return isBranch && !defined.contains(target) ? token : nil
+    }
 }
 
 private let plain: [String: [UInt8]] = [
