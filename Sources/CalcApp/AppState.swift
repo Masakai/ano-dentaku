@@ -49,7 +49,8 @@ final class AppState {
     private static let file = URL.applicationSupportDirectory.appending(path: "AnoDentaku/state.json")
 
     init() {
-        if let data = try? Data(contentsOf: Self.file), let saved = try? JSONDecoder().decode(Saved.self, from: data) {
+        if let data = try? Data(contentsOf: Self.file), let saved = try? JSONDecoder().decode(Saved.self, from: data),
+           saved.cards.allSatisfy({ $0.isValid }) {
             calc = Calculator(model: saved.model, module: LibraryModule.all.first { $0.id == saved.module })
             if saved.model == .m58C { calc.restore(saved.memory) }
             cards = saved.cards
@@ -81,7 +82,8 @@ final class AppState {
         program = calc.program
         waitingForCard = calc.waitingForCard
         waitingToWrite = calc.waitingToWrite
-        if tape.count != calc.tape.count { tape = calc.tape }
+        // 上限の2000行に達すると行数は変わらないので、中身で比べる。
+        if tape != calc.tape { tape = calc.tape }
     }
 
     // MARK: 本体の操作
@@ -161,15 +163,17 @@ final class AppState {
 
     /// 選んだカードをスロットに通す。通り終わったところで読み書きの結果が表示される。
     func passCard() async {
-        guard canPassCard, let card = selected, let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
+        guard canPassCard, let card = selected else { return }
         passing = card
         progress = 0
         try? await Task.sleep(for: .milliseconds(30))
         progress = 1
         try? await Task.sleep(for: .milliseconds(1300))
+        passing = nil
+        // 通っている間に捨てられたカードは読み書きしない。
+        guard let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
         cards[index] = calc.insert(cards[index], side: side)
         windowCard = card.id
-        passing = nil
         save()
         update()
     }
@@ -189,7 +193,9 @@ final class AppState {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        guard let data = try? Data(contentsOf: url), var card = try? JSONDecoder().decode(Card.self, from: data), card.isValid else {
+        // カードは数 KB なので、1 MB を超えるファイルは読まない。
+        guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 1_000_000,
+              let data = try? Data(contentsOf: url), var card = try? JSONDecoder().decode(Card.self, from: data), card.isValid else {
             let alert = NSAlert()
             alert.messageText = "カードとして読み込めないファイルです。"
             alert.informativeText = url.lastPathComponent

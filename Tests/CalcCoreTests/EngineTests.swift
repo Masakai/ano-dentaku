@@ -189,4 +189,35 @@ struct EngineTests {
 
     @Test(arguments: [("42.", "42"), ("-0.5", "-0.5"), ("9.64 04", "9.64e04"), ("-4.962-12", "-4.962e-12"), ("1.-99", "1e-99"), ("-12", "-12")])
     func plainText(_ display: String, _ expected: String) { #expect(plainNumber(display) == expected) }
+
+    /// 挿入でデータレジスタが動かず、全域をプログラムにしても使えること
+    @Test func insertKeepsRegisters() {
+        let calc = Calculator()
+        calc.keys("6 Op 17")
+        calc.writeRegister(calc.registerCount - 1, Num(1234567))
+        calc.keys("LRN Ins LRN")
+        #expect(calc.register(calc.registerCount - 1) == 1234567)
+        calc.keys("0 Op 17 LRN Ins LRN")
+        #expect(calc.memory.count == 960)
+    }
+
+    /// 番地を確定させたキーが、動き出したプログラムに割り込まないこと
+    @Test func keyAfterShortAddress() {
+        let calc = Calculator()
+        calc.keys("LRN 1 2 3 4 R/S LRN RST")
+        for label in ["SBR", "0", "LRN"] { calc.press(Key.rows.joined().first { $0.label == label }!) }
+        #expect(calc.running)
+        #expect(!calc.learning)
+    }
+
+    @Test func restoreRejectsBrokenMemory() {
+        let steps = [UInt8](repeating: 1, count: 480)
+        for bad in [ConstantMemory(steps: steps, partition: 100), ConstantMemory(steps: steps, partition: -1),
+                    ConstantMemory(steps: steps, partition: 3, fix: -5), ConstantMemory(steps: steps.map { _ in 255 }, partition: 3)] {
+            let calc = Calculator(model: .m58C)
+            calc.restore(bad)
+            #expect(calc.step(at: 0) == 0)
+            #expect(calc.partition == 3)
+        }
+    }
 }
