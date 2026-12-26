@@ -159,12 +159,20 @@ STEPS = [
          'STO 7 + のように1桁で別のキーを押すと、番号は 07 で確定し、続けて + が働きます。番号を1つも押さずに別のキーを押したときと、確定した瞬間にプログラムが動き出すとき（SBR 0 の後の打鍵）が間違えやすい箇所です。',
          [('5 STO 7 + 1 = SUM 7 RCL 0 7', '11.'), ('STO +', '0.!')],
          [('CalcCore/Calculator', 'func operandList('), ('CalcCore/Calculator', 'func feed('), ('CalcCore/Calculator', 'func emitAddress('), ('CalcCore/Calculator', 'func finishOperand(')]),
+        ('数の打ち込みと打ち直しが正しいか',
+         '数字は10桁まで、指数を付けるときは仮数8桁までです。指数は3桁目を打つと最後の2桁が残ります。EE の後の +/− は指数の符号を変え、小数点を押すと仮数に戻ります。',
+         [('1 2 3 4 5 6 7 8 9 0 1', '1234567890'), ('4 . 9 6 2 +/− EE 1 2 +/−', '-4.962-12'), ('1 EE 2 3 4', '1 34')],
+         [('CalcCore/Calculator', 'struct Entry'), ('CalcCore/Execute', 'func enterDigit('), ('CalcCore/Execute', 'func enterPoint('), ('CalcCore/Execute', 'func changeSign('), ('CalcCore/Execute', 'func enterExponent('), ('CalcCore/Execute', 'func finishEntry(')]),
         ('LRN の編集が、データの領域に踏み込まないか',
          'Ins と Del はプログラムの領域だけを動かします。以前は境界の隣のレジスタを壊していました。領域の最後の番地と、全域をプログラムにした場合を見てください。',
          [('4 2 STO 5 9 LRN 2nd Ins LRN RCL 5 9', '42.')],
          [('CalcCore/Calculator', 'func learn('), ('CalcCore/Calculator', 'func emit(')]),
     ]),
     ('命令の実行', '電卓としての正しさを決める部分です。手操作とプログラムの両方がここを通ります。', [
+        ('キーコードと処理の対応が正しいか',
+         '命令はすべてこの <code>execute</code> の <code>switch</code> に並んでいます。番号はキーの行と列で決まり、2nd 側は列に5を足します（<a href="#words">用語</a>）。INV を付けたときの逆の働きと、INV が次の命令まで残らないことも見てください。',
+         [('2 INV 2nd log', '100.'), ('1 3 +/− ÷ 5 = 2nd Int 2nd |x|', '2.'), ('6 STO 0 3 2 INV 2nd Prd 0 3 RCL 0 3', '3.')],
+         [('CalcCore/Keys', 'var code: Int'), ('CalcCore/Keys', 'var code2: Int'), ('CalcCore/Execute', 'func execute(')]),
         ('演算の優先順位とかっこが正しいか',
          'yˣ、×÷、+− の順に優先します。保留は8個、かっこは9段までです（<a href="#aos">積み方の例</a>）。演算子を続けて押したときの扱いは、資料で確かめられていません。',
          [('2 + 3 × 4 =', '14.'), ('4 × ( 5 + 9 ) ÷ ( 7 − 4 ) yˣ ( 2 + 3 ) =', '.2304526749')],
@@ -194,6 +202,10 @@ STEPS = [
          [('9 6 2nd Σ+ 8 1 2nd Σ+ 8 7 2nd Σ+ 7 0 2nd Σ+ 9 3 2nd Σ+ 7 7 2nd Σ+ 2nd x̄', '84.'),
           ('9 6 2nd Σ+ 8 1 2nd Σ+ 8 7 2nd Σ+ 7 0 2nd Σ+ 9 3 2nd Σ+ 7 7 2nd Σ+ INV 2nd x̄', '9.879271228')],
          [('CalcCore/Execute', 'func accumulate('), ('CalcCore/Execute', 'func mean('), ('CalcCore/Execute', 'func variances('), ('CalcCore/Execute', 'func deviation('), ('CalcCore/Execute', 'func line(')]),
+        ('特殊機能（Op）の番号と働きが合っているか',
+         'Op 10 は符号、11〜15 は統計、17 は区分の変更、20〜39 はレジスタの1増減です。範囲外の数を渡したときに、メモリの外を触らないことも見てください。',
+         [('6 2nd Op 1 7', '479.59'), ('2nd Op 2 0 2nd Op 2 0 2nd Op 3 0 RCL 0 0', '1.'), ('2nd Op 4 1', '0.!')],
+         [('CalcCore/Execute', 'func special('), ('CalcCore/Execute', 'func showPartition('), ('CalcCore/Execute', 'func download(')]),
     ]),
     ('保存とカード', '外から来るデータと、待ち時間をはさむ処理を見ます。', [
         ('カードの読み書きの条件が合っているか',
@@ -211,7 +223,7 @@ STEPS = [
         ('待っている間に状況が変わっても、正しく動くか',
          'カードは通り抜けるまで1.3秒かかり、プログラムは5,000命令ごとに休みます。その間に利用者はカードを捨てたり、電源を切ったりできます。<code>await</code> の後で、前に調べたことを信じ続けていないかを見てください。',
          [],
-         [('CalcApp/AppState', 'func passCard('), ('CalcApp/AppState', 'func update()')]),
+         [('CalcApp/AppState', 'func passCard('), ('CalcApp/AppState', 'func update()'), ('CalcCore/Calculator', 'func run(limit'), ('CalcCore/Calculator', 'func step() {'), ('CalcCore/Calculator', 'func next(')]),
     ]),
 ]
 
@@ -265,7 +277,7 @@ for s, (title, lead, items) in enumerate(STEPS, 1):
                      + '\n'.join(f'<span>{paint(l)}</span>' for l in lines) + '</pre>')
         tries = ''.join(f'<li><kbd data-keys="{escape(a)}" data-shows="{escape(b)}">{escape(a)}</kbd> → <b>{escape(b.rstrip("!"))}</b>{"（点滅）" if b.endswith("!") else ""}</li>'
                         for a, b in examples)
-        tries = f'<p class="m">アプリで試す（電源を切って入れ直してから、左から順に押す）</p><ul>{tries}</ul>' if tries else ''
+        tries = f'<p class="m">アプリで試す（59 に Master Library を差し、1行ごとに電源を入れ直して、左から順に押す）</p><ul>{tries}</ul>' if tries else ''
         choices = ''.join(f'<label><input type="radio" name="r{no}" value="{v}"> {v}</label>' for v in ('問題なし', '指摘あり', '判断できない'))
         body += f'''<article id="c{no}" data-title="{question}">
 <h4><span>{no}</span>{question}</h4>
@@ -434,7 +446,7 @@ html = f'''<!DOCTYPE html>
 <p>ライブラリの74本は今回の対象に入れていません。計算の分野に詳しい方に、<a href="{REPO}/blob/main/docs/03-ライブラリ.md">使い方の一覧</a>の例題で答えを確かめてもらうのが確実です。</p></section>
 
 <section id="files"><h2>読むのは全体の約{round(len(seen) / total * 10)}割</h2>
-<p>画面の見た目と操作は、アプリを使って確かめます。行数は空行とコメントを除いた数です。</p>
+<p>対象のファイルでも、印字のように誤りがすぐ目に見える処理は省いています。画面の見た目と操作は、アプリを使って確かめます。行数は空行とコメントを除いた数です。</p>
 <div class="scroll"><table><thead><tr><th>ファイル</th><th>役割</th><th>行数</th><th>確認項目</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p style="margin-top:16px">手元で動かす場合は、macOS 15 以降と Xcode を用意して次を実行します。</p>
 <pre>git clone {REPO}.git
