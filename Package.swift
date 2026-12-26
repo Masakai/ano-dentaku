@@ -12,5 +12,6 @@ let package = Package(
         .target(name: "CalcCore"),
         .executableTarget(name: "CalcApp", dependencies: ["CalcCore"]),
         .testTarget(name: "CalcCoreTests", dependencies: ["CalcCore"]),
+        .testTarget(name: "CalcAppTests", dependencies: ["CalcApp"]),
     ]
 )

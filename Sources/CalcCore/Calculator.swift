@@ -179,7 +179,9 @@ public final class Calculator {
     }
 
     public func restore(_ c: ConstantMemory) {
-        guard c.steps.count == memory.count else { return }
+        // 保存ファイルが書き換えられていても、範囲外の値は受け取らない。
+        guard c.steps.count == memory.count, c.steps.allSatisfy({ $0 < 100 }),
+              (0...model.maxPartition).contains(c.partition), (0...8).contains(c.fix ?? 0) else { return }
         memory = c.steps
         partition = c.partition
         format.fix = c.fix
@@ -312,6 +314,8 @@ public final class Calculator {
             emit(Int(digits)!)
             finishOperand()
         }
+        // SBR の短縮アドレスでプログラムが動き出したら、確定に使ったキーは実行中の打鍵として捨てる。
+        if running { return }
         if code == 22, !learning, operands.isEmpty { inverse.toggle() } else { handle(code) }
     }
 
@@ -330,8 +334,9 @@ public final class Calculator {
         case 41: pc = min(pc + 1, programSteps - 1)
         case 51: pc = max(pc - 1, 0)
         case 46:
+            // プログラムの最後のステップを捨ててから挿入し、データレジスタを動かさない。
+            memory.remove(at: programSteps - 1)
             memory.insert(0, at: pc)
-            memory.remove(at: programSteps)
         case 56:
             memory.insert(0, at: programSteps)
             memory.remove(at: pc)
